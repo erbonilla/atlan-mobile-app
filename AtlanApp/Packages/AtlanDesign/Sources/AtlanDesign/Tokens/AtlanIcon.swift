@@ -9,10 +9,16 @@
 //  Concept → Phosphor name comes verbatim from the Design System README
 //  "Canonical mapping (must use these)" table.
 //
-//  ⚠️ Open item: Phosphor glyphs are not yet vendored. Until they are, `image()`
-//  renders an SF Symbols equivalent and `AtlanIcons.usingFallback` reports true.
-//  Resolve by adding the PhosphorSwift package or vendoring the SVG set into
-//  Assets.xcassets as template images named `phosphor/<name>`.
+//  Glyphs are vendored from phosphor-icons/core (MIT) into Assets.xcassets under
+//  a `phosphor` namespace, as vector template images. Three weights ship:
+//  regular (default UI), bold (emphasis, close, arrows), and fill (active or
+//  selected). Thin and light — the decorative 48–64pt pillar end of the ladder —
+//  are not vendored yet because no current surface uses them; `Weight.thin` and
+//  `.light` therefore resolve to regular rather than silently rendering nothing.
+//
+//  Template rendering is what lets `.foregroundStyle` tint them, which is the
+//  brand rule that icons inherit currentColor. `preserves-vector-representation`
+//  means one asset serves a 16pt inline glyph and a 64pt pillar icon.
 //
 //  No emoji. No unicode symbols as icons. No hand-drawn SVGs outside assets/.
 //
@@ -24,12 +30,23 @@ public struct AtlanIcon: Sendable, Equatable, Hashable {
 
     /// Phosphor icon name, e.g. "SwimmingPool".
     public let phosphorName: String
-    /// SF Symbols stand-in used only while Phosphor is unvendored.
+    /// SF Symbols name, used only if a vendored glyph is missing so a gap shows
+    /// as the wrong icon rather than as blank space.
     let sfSymbolFallback: String
 
     private init(_ phosphor: String, fallback: String) {
         self.phosphorName = phosphor
         self.sfSymbolFallback = fallback
+    }
+
+    /// Asset name for a weight, matching the vendored file naming.
+    func assetName(for weight: Weight) -> String {
+        switch weight {
+        case .bold: "phosphor/\(phosphorName)-bold"
+        case .fill: "phosphor/\(phosphorName)-fill"
+        // Thin and light are not vendored; regular is the closest shipped weight.
+        case .regular, .thin, .light: "phosphor/\(phosphorName)"
+        }
     }
 
     // Pillars
@@ -103,7 +120,7 @@ private struct AtlanIconView: View {
     var body: some View {
         Group {
             #if canImport(UIKit)
-            if let ui = UIImage(named: "phosphor/\(icon.phosphorName)") {
+            if let ui = UIImage(named: icon.assetName(for: weight)) {
                 Image(uiImage: ui)
                     .renderingMode(.template)
                     .resizable()
@@ -128,23 +145,38 @@ private struct AtlanIconView: View {
 }
 
 public enum AtlanIcons {
-    /// True while Phosphor glyphs are unvendored and SF Symbols stand in.
-    public static var usingFallback: Bool {
+    /// Every concept in the canonical map, at every shipped weight.
+    static var allIcons: [AtlanIcon] {
+        [.scientificIntegrity, .structuredDiscipline, .resilience, .athleteCentric,
+         .swim, .openWater, .run, .cycle, .triathlon,
+         .pace, .heartRate, .distance, .trend,
+         .home, .menu, .close, .lightMode, .darkMode, .language,
+         .success, .warning, .play, .caretRight, .caretLeft,
+         .arrowRight, .externalLink, .why]
+    }
+
+    /// Concept/weight pairs with no vendored asset. Non-empty means a glyph will
+    /// silently render as an SF Symbol — the substitution the brand kit forbids.
+    public static var missingGlyphs: [String] {
         #if canImport(UIKit)
-        UIImage(named: "phosphor/House") == nil
+        allIcons.flatMap { icon in
+            [AtlanIcon.Weight.regular, .bold, .fill].compactMap { weight in
+                UIImage(named: icon.assetName(for: weight)) == nil
+                    ? icon.assetName(for: weight) : nil
+            }
+        }
         #else
-        true
+        []
         #endif
     }
 
     public static func verify() {
         #if DEBUG
-        guard usingFallback else { return }
+        let missing = missingGlyphs
+        guard !missing.isEmpty else { return }
         print("""
-        ⚠️ AtlanDesign: Phosphor glyphs not vendored — using SF Symbols fallback.
-           The brand kit mandates Phosphor and forbids substituting another library.
-           Add PhosphorSwift, or vendor the SVG set as `phosphor/<Name>` template
-           images in Assets.xcassets.
+        🛑 AtlanDesign: \(missing.count) Phosphor glyph(s) missing — SF Symbols
+           will stand in, which the brand kit forbids. Missing: \(missing.prefix(8).joined(separator: ", "))
         """)
         #endif
     }

@@ -14,7 +14,7 @@ AtlanApp/
 │   ├── RootView.swift       Three roots by gesture — no tab bar
 │   ├── Info.plist           UIAppFonts · dark-locked · HealthKit strings
 │   ├── Assets.xcassets
-│   ├── Resources/Fonts/     All four families + their OFL licenses
+│   ├── Resources/            Fonts (4 families) + OFL/MIT licenses
 │   └── Features/
 │       ├── Today/           ✅ implemented — the 6-element budget + navigation
 │       ├── WetMode/         ✅ implemented — swipe zones, 16:1, offline pill
@@ -78,6 +78,7 @@ These are not conventions — each one fails a build, a test, or the audit.
 | Distances never region-convert | `Measurement.atlanFormatted` (a US simulator rendered 1,000 m as "3,281 ft") |
 | Brand fonts actually load | `AtlanFonts.verify()` — reports both "not bundled" and "bundled but unregistered", the two ways a font silently degrades |
 | 48pt touch targets | `.atlTouchTarget()` |
+| Icons are Phosphor, never substituted | `AtlanIcons.verify()` reports any concept/weight with no vendored glyph |
 | Disabled controls stay legible | `AtlanFill.disabled` — a dimmed Coral reads muddy and fails AA |
 | Language is never inferred | `AtlanLanguage` has no `.system` case and no `Locale.current` initializer |
 | ES/EN strings exist in pairs | `Bilingual` — a string exists in both languages or not at all |
@@ -155,7 +156,6 @@ no-fail-state rule has to hold inside system UI the design system cannot style.
 
 | Item | Blocks | Notes |
 |---|---|---|
-| **Phosphor glyphs not vendored** | Brand icon mandate | SF Symbols stand in; `AtlanIcons.verify()` warns. Add PhosphorSwift or vendor SVGs as `phosphor/<Name>` |
 | **C-08** — no app icon | App Store submission | Needs a brand-owner decision: the square wave-glyph derivative must be sanctioned in the brand kit first |
 | Adaptation engine is a stub | Session Swapper | Property tests + SME review before any UI ships against it |
 | No persistence | Everything | SwiftData + CloudKit is Phase 2 |

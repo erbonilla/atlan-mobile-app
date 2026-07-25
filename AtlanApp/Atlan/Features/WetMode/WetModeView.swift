@@ -51,6 +51,7 @@ struct WetModeView: View {
                     swipeZone(
                         label: "Complete",
                         icon: .success,
+                        iconWeight: .fill,   // canonical map: success is CheckCircle (fill)
                         tint: Color.atlAccent,   // the only Coral on this surface
                         direction: .right
                     )
@@ -147,6 +148,7 @@ struct WetModeView: View {
     private func swipeZone(
         label: String,
         icon: AtlanIcon,
+        iconWeight: AtlanIcon.Weight = .bold,
         tint: Color,
         direction: SwipeDirection
     ) -> some View {
@@ -155,7 +157,7 @@ struct WetModeView: View {
                 .fill(direction == .right ? tint.opacity(0.16) : Color.clear)
 
             VStack(spacing: AtlanSpace.xs) {
-                icon.image(size: 32, weight: .bold)
+                icon.image(size: 32, weight: iconWeight)
                     .foregroundStyle(tint)
                 Text(label)
                     .font(AtlanFont.h3)
