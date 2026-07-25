@@ -34,6 +34,10 @@
 		<string>Outfit-VariableFont_wght.ttf</string>
 		<string>Montserrat-VariableFont_wght.ttf</string>
 		<string>Montserrat-Italic-VariableFont_wght.ttf</string>
+		<string>Lato-Light.ttf</string>
+		<string>Lato-Regular.ttf</string>
+		<string>Lato-Bold.ttf</string>
+		<string>RobotoMono-VariableFont_wght.ttf</string>
 	</array>
 
 	<!-- "The ocean is the home." Dark is the design, not a preference. -->

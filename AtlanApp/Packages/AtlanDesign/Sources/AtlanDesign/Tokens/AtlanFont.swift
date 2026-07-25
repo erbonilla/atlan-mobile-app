@@ -22,9 +22,15 @@
 //  variation dictionary. Reverting to `.custom(family)` silently loses both the
 //  typeface AND the weight.
 //
-//  ⚠️ C-09: Lato and Roboto Mono are not bundled — the source design system
-//  loads them from Google Fonts, which an app bundle cannot do. They fall back
-//  to system faces and `AtlanFonts.missingFamilies` reports the gap.
+//  All four families are now bundled (C-09 closed). Two shapes coexist:
+//
+//    Variable (Montserrat, Outfit, Roboto Mono) — one registered face; weight
+//      comes from the `wght` variation axis.
+//    Static (Lato) — three separate faces; weight selects a PostScript name.
+//
+//  Lato cannot use the variation path: asking a static face for a `wght` it does
+//  not carry silently returns the face unchanged, so Light and Bold would both
+//  render as Regular.
 //
 
 import SwiftUI
@@ -42,24 +48,33 @@ public enum AtlanFontFamily: String, CaseIterable, Sendable {
     case lato       = "Lato"
     case robotoMono = "Roboto Mono"
 
-    /// PostScript name of the *default instance* actually registered by the
-    /// bundled variable font — not the typographic family name.
-    var registeredPostScriptName: String {
+    /// Whether weight comes from a variation axis or from picking a face.
+    ///
+    /// Montserrat and Outfit register their *Thin* instance by default, which is
+    /// why `Font.custom(family)` silently fails for them — see the file header.
+    /// Roboto Mono registers Regular, but is still variable.
+    var isVariable: Bool { self != .lato }
+
+    /// PostScript name of the face actually registered for a given weight.
+    /// For variable families this is the default instance, which the `wght` axis
+    /// then moves; for Lato it selects one of the three shipped faces.
+    func registeredPostScriptName(for weight: AtlanWeight) -> String {
         switch self {
         case .outfit:     "Outfit-Thin"
         case .montserrat: "Montserrat-Thin"
-        case .lato:       "Lato-Regular"
         case .robotoMono: "RobotoMono-Regular"
+        case .lato:
+            switch weight {
+            case .light:                    "Lato-Light"
+            case .regular, .medium:         "Lato-Regular"
+            case .semibold, .bold, .extraBold: "Lato-Bold"
+            }
         }
     }
 
-    /// Families that ship as files today. See C-09.
-    public var isBundled: Bool {
-        switch self {
-        case .outfit, .montserrat: true
-        case .lato, .robotoMono:   false
-        }
-    }
+    /// All four families ship as files. C-09 is closed; the check remains so a
+    /// dropped resource is caught rather than silently degrading.
+    public var isBundled: Bool { true }
 
     var isMonospaced: Bool { self == .robotoMono }
 }
@@ -130,40 +145,43 @@ public enum AtlanFont {
         weight: AtlanWeight,
         relativeTo style: Font.TextStyle
     ) -> Font {
-        guard family.isBundled else {
-            // Visible, intentional degradation rather than a silent swap.
-            return .system(size: size, design: family.isMonospaced ? .monospaced : .default)
-                .weight(weight.swiftUI)
-        }
         #if canImport(UIKit)
-        if let uiFont = variableFont(family, size: size, weight: weight, relativeTo: style) {
+        if let uiFont = brandFont(family, size: size, weight: weight, relativeTo: style) {
             return Font(uiFont)
         }
         #endif
-        return .system(size: size).weight(weight.swiftUI)
+        // Visible, intentional degradation rather than a silent swap.
+        return .system(size: size, design: family.isMonospaced ? .monospaced : .default)
+            .weight(weight.swiftUI)
     }
 
     #if canImport(UIKit)
-    /// Builds a UIFont from a variable font with the `wght` axis pinned, then
-    /// scales it for Dynamic Type. Both steps are required: the axis for the
-    /// correct weight, UIFontMetrics for accessibility text sizes.
-    private static func variableFont(
+    /// Resolves a brand face at a given weight, then scales it for Dynamic Type.
+    /// Both steps matter: the right face/axis for weight, UIFontMetrics for
+    /// accessibility text sizes.
+    private static func brandFont(
         _ family: AtlanFontFamily,
         size: CGFloat,
         weight: AtlanWeight,
         relativeTo style: Font.TextStyle
     ) -> UIFont? {
-        // 'wght' as a four-char code — the OpenType variation axis identifier.
-        let wghtAxis: Int = 0x77676874
+        let name = family.registeredPostScriptName(for: weight)
 
-        let descriptor = UIFontDescriptor(fontAttributes: [
-            .name: family.registeredPostScriptName,
-            kCTFontVariationAttribute as UIFontDescriptor.AttributeName: [wghtAxis: weight.rawValue],
-        ])
+        let descriptor: UIFontDescriptor
+        if family.isVariable {
+            // 'wght' as a four-char code — the OpenType variation axis identifier.
+            let wghtAxis: Int = 0x77676874
+            descriptor = UIFontDescriptor(fontAttributes: [
+                .name: name,
+                kCTFontVariationAttribute as UIFontDescriptor.AttributeName: [wghtAxis: weight.rawValue],
+            ])
+        } else {
+            descriptor = UIFontDescriptor(fontAttributes: [.name: name])
+        }
 
         let base = UIFont(descriptor: descriptor, size: size)
         // Guard against a silent system substitution.
-        guard base.familyName.localizedCaseInsensitiveContains(family.rawValue.prefix(6)) else {
+        guard base.familyName.localizedCaseInsensitiveContains(family.rawValue.prefix(4)) else {
             return nil
         }
         return UIFontMetrics(forTextStyle: style.uiKit).scaledFont(for: base)
@@ -207,7 +225,7 @@ public enum AtlanFonts {
         #if canImport(UIKit)
         AtlanFontFamily.allCases.filter { family in
             guard family.isBundled else { return false }
-            return UIFont(name: family.registeredPostScriptName, size: 12) == nil
+            return UIFont(name: family.registeredPostScriptName(for: .regular), size: 12) == nil
         }
         #else
         []
@@ -222,7 +240,12 @@ public enum AtlanFonts {
             print("⚠️ AtlanDesign: \(missingFamilies.map(\.rawValue).joined(separator: ", ")) not bundled — system fallback. See C-09.")
         }
         if !unregisteredFamilies.isEmpty {
-            print("🛑 AtlanDesign: \(unregisteredFamilies.map(\.registeredPostScriptName).joined(separator: ", ")) bundled but NOT registered. Check Info.plist UIAppFonts and the PostScript names.")
+            let names = unregisteredFamilies.map { $0.registeredPostScriptName(for: .regular) }
+            print("""
+            🛑 AtlanDesign: \(names.joined(separator: ", ")) bundled but NOT registered.
+               Check Info.plist UIAppFonts against the actual filenames, then the
+               PostScript names against UIFont.fontNames(forFamilyName:).
+            """)
         }
         #endif
     }
