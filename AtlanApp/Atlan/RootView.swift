@@ -17,6 +17,9 @@ import AtlanCore
 struct RootView: View {
     @State private var root: Root = .today
     @State private var wetModeSession: Session?
+    @State private var swapProposal: AdaptationProposal?
+    @State private var week = TodayModel().week
+    private let engine = StubAdaptationEngine()
 
     enum Root: Int, CaseIterable, Identifiable {
         case plan, today, you
@@ -34,6 +37,19 @@ struct RootView: View {
         }
         // Both Why states: a sourced explanation, and the enforcement path when
         // no verified source exists.
+        if CommandLine.arguments.contains("swapSheet") {
+            let model = TodayModel()
+            if let proposal = StubAdaptationEngine().propose(
+                for: model.week.sessions[0], in: model.week, reason: .timeConstrained
+            ) {
+                return AnyView(
+                    Color.atlBackground.ignoresSafeArea()
+                        .sheet(isPresented: .constant(true)) {
+                            SessionSwapperView(proposal: proposal) { _ in }
+                        }
+                )
+            }
+        }
         if CommandLine.arguments.contains("whySourced") {
             return AnyView(WhySheetView(rationaleKey: "why.threshold"))
         }
@@ -66,6 +82,41 @@ struct RootView: View {
         .fullScreenCover(item: $wetModeSession) { session in
             WetModeView(session: session) { wetModeSession = nil }
         }
+        // The Swapper arrives; it is not navigated to.
+        .sheet(item: $swapProposal) { proposal in
+            SessionSwapperView(proposal: proposal) { outcome in
+                apply(outcome, replacing: proposal.original)
+            }
+        }
+        .task {
+            await SwapNotifications.shared.requestAuthorization()
+            #if DEBUG
+            // -atlanDebugSurface swapNotification schedules a real notification
+            // so the interactive actions can be exercised on the lock screen.
+            if CommandLine.arguments.contains("swapNotification"),
+               let proposal = engine.propose(
+                   for: week.sessions[0], in: week, reason: .timeConstrained
+               ) {
+                await SwapNotifications.shared.schedule(proposal, after: 5)
+            }
+            #endif
+            // A lock-screen action and the in-app sheet converge here.
+            SwapNotifications.shared.onOutcome = { outcome, proposal in
+                if case .deferred = outcome {
+                    // Show the proposal rather than deciding for the athlete.
+                    swapProposal = proposal
+                } else {
+                    swapProposal = nil
+                    apply(outcome, replacing: proposal.original)
+                }
+            }
+        }
+    }
+
+    /// Silent recalc. The week rebalances; nothing is announced, nothing turns
+    /// red, and no catch-up session is injected.
+    private func apply(_ outcome: SwapOutcome, replacing original: Session) {
+        week = engine.rebalance(week, after: outcome, replacing: original)
     }
 
     /// Three quiet marks. Position, not labels — labels would reintroduce the

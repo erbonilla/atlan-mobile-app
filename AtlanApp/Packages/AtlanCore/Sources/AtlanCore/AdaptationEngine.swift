@@ -49,10 +49,13 @@ public enum ProposalReason: String, Sendable {
     case scheduleCollision
 }
 
-/// The outcome of a swap prompt. Both cases are legitimate; neither is failure.
+/// The outcome of a swap prompt. Every case is legitimate; none is a failure.
 public enum SwapOutcome: Sendable, Equatable {
     case accepted(Session)
     case skipped
+    /// The athlete tapped the notification body rather than an action button —
+    /// they want to see the proposal before committing. Not an outcome yet.
+    case deferred(AdaptationProposal)
 }
 
 // MARK: - Engine
@@ -84,11 +87,19 @@ public struct StubAdaptationEngine: AdaptationEngine {
         // Lower-cost stand-in: same discipline where possible, aerobic, ~half
         // the duration. Real periodization must preserve weekly intensity
         // distribution — this does not, and must not ship as-is.
+        //
+        // The title is regenerated rather than copied. Carrying the original's
+        // title made the proposal contradict itself: a row labelled "Threshold ·
+        // ~30 min" next to a 15-minute aerobic duration.
+        let halved = session.estimatedDuration / 2
+        let minutes = Int(halved.components.seconds / 60)
+
         let alternative = Session(
             date: session.date.addingTimeInterval(60 * 60 * 24),
             discipline: session.discipline,
-            title: session.title,
-            estimatedDuration: session.estimatedDuration / 2,
+            title: "Easy aerobic · ~\(minutes) min",
+            distance: session.distance.map { Measurement(value: ($0.value / 2).rounded(), unit: $0.unit) },
+            estimatedDuration: halved,
             intensity: .aerobic,
             rationaleKey: "why.swap.lowerCost"
         )
@@ -112,6 +123,9 @@ public struct StubAdaptationEngine: AdaptationEngine {
         }
 
         switch outcome {
+        case .deferred:
+            // No decision has been made yet; the week is untouched.
+            return updated
         case .accepted(let alternative):
             updated.sessions[index].state = .swapped
             updated.sessions.append(alternative)

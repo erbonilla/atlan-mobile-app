@@ -20,7 +20,7 @@ AtlanApp/
 │       ├── WetMode/         ✅ implemented — swipe zones, 16:1, offline pill
 │       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
 │       ├── Session/         ✅ implemented — blocks, targets, inline "i"
-│       ├── SessionSwapper/  ▫️ stub — Phase 3, needs the notification extension
+│       ├── SessionSwapper/  ✅ sheet + interactive notification
 │       └── Onboarding/      ▫️ stub
 └── Packages/
     ├── AtlanDesign/
@@ -125,7 +125,23 @@ DEBUG-only, so they cannot reach a shipped build.
 xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface wetMode
 ```
 
-Accepted values: `wetMode` · `sessionDetail` · `whySourced` · `whyUnsourced`.
+Accepted values: `wetMode` · `sessionDetail` · `whySourced` · `whyUnsourced` ·
+`swapSheet` · `swapNotification`.
+
+### Verifying the interactive notification
+
+Requires a manual permission grant — `simctl` cannot tap the system alert and
+exposes no `notifications` privacy service:
+
+1. Launch the app and tap **Allow** on the notification prompt.
+2. Then either schedule one from inside the app:
+   `xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface swapNotification`
+   (fires after 5s), or push one directly with `xcrun simctl push`.
+3. Pull the banner down to reveal **Swap it** / **Skip today**.
+
+Neither action is `.destructive` — iOS renders destructive actions red, and
+"Skip today" is a legitimate outcome. That is the one place the product's
+no-fail-state rule has to hold inside system UI the design system cannot style.
 
 ## Open items
 
