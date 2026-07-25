@@ -121,8 +121,12 @@ app was actually launched rather than assumed to work:
 
 ## Debug surfaces
 
-Surfaces that sit behind a gesture or a notification can be launched directly.
-DEBUG-only, so they cannot reach a shipped build.
+Surfaces that sit behind a gesture, a navigation push, or a notification can be
+launched directly. DEBUG-only, so they cannot reach a shipped build.
+
+Every surface wires its callbacks for real and carries a yellow **DEBUG · exit**
+pill that drops you into the actual app — no relaunch needed. Launch with no
+argument for the normal experience.
 
 ```bash
 xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface wetMode

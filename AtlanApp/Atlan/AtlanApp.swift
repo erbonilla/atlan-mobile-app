@@ -21,10 +21,23 @@ struct AtlanApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            root
                 // "The ocean is the home." Dark is not a preference here, it is
                 // the design. Light mode exists only for PDF/plan export.
                 .preferredColorScheme(.dark)
         }
+    }
+
+    /// In DEBUG the host may open a specific surface from the launch arguments,
+    /// and falls through to RootView when there is none. Kept as a property so
+    /// the `#if` does not sit inside a modifier chain, where it breaks type
+    /// inference for everything applied after it.
+    @ViewBuilder
+    private var root: some View {
+        #if DEBUG
+        DebugSurfaceHost(surface: DebugSurface.fromLaunchArguments)
+        #else
+        RootView()
+        #endif
     }
 }

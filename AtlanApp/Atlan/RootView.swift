@@ -26,63 +26,9 @@ struct RootView: View {
         var id: Int { rawValue }
     }
 
+    // Debug entry points live in DebugSurfaces.swift and are selected in
+    // AtlanApp, so this view is the real app and nothing else.
     var body: some View {
-        // Debug entry point for surfaces that sit behind a gesture or a
-        // notification. Launch with:
-        //   xcrun simctl launch <udid> com.atlanperformance.atlan -atlanDebugSurface wetMode
-        // DEBUG-only, so it cannot reach a shipped build.
-        #if DEBUG
-        if CommandLine.arguments.contains("wetMode") {
-            return AnyView(WetModeView(session: TodayModel().week.sessions[0]) {})
-        }
-        // Both Why states: a sourced explanation, and the enforcement path when
-        // no verified source exists.
-        if CommandLine.arguments.contains("onboarding") {
-            return AnyView(OnboardingView { _ in })
-        }
-        // Spanish paths exist so long ES strings can be eyeballed: they must
-        // flow to another line, never shrink the type.
-        if CommandLine.arguments.contains("onboardingES") {
-            return AnyView(OnboardingView(startingIn: .spanish) { _ in })
-        }
-        if CommandLine.arguments.contains("onboardingCalibrationES") {
-            return AnyView(OnboardingView(startingIn: .spanish, at: .calibration) { _ in })
-        }
-        if CommandLine.arguments.contains("onboardingTunedES") {
-            return AnyView(OnboardingView(startingIn: .spanish, at: .tuned) { _ in })
-        }
-        if CommandLine.arguments.contains("swapSheet") {
-            let model = TodayModel()
-            if let proposal = StubAdaptationEngine().propose(
-                for: model.week.sessions[0], in: model.week, reason: .timeConstrained
-            ) {
-                return AnyView(
-                    Color.atlBackground.ignoresSafeArea()
-                        .sheet(isPresented: .constant(true)) {
-                            SessionSwapperView(proposal: proposal) { _ in }
-                        }
-                )
-            }
-        }
-        if CommandLine.arguments.contains("whySourced") {
-            return AnyView(WhySheetView(rationaleKey: "why.threshold"))
-        }
-        if CommandLine.arguments.contains("whyUnsourced") {
-            return AnyView(WhySheetView(rationaleKey: "why.metric.recovery"))
-        }
-        if CommandLine.arguments.contains("sessionDetail") {
-            return AnyView(
-                NavigationStack {
-                    SessionDetailView(session: TodayModel().week.sessions[0]) { _ in }
-                }
-                .tint(Color.atlAccentSecondary)
-            )
-        }
-        #endif
-        return AnyView(mainContent)
-    }
-
-    private var mainContent: some View {
         TabView(selection: $root) {
             PlanView().tag(Root.plan)
             TodayView(onStartSession: { wetModeSession = $0 }).tag(Root.today)
