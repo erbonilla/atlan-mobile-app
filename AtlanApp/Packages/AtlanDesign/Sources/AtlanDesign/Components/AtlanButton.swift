@@ -46,6 +46,11 @@ public struct AtlanButton: View {
         self.action = action
     }
 
+    /// Disabled is a distinct pairing, not a faded enabled one.
+    private var fill: AtlanFill {
+        isEnabled ? style.fill : .disabled
+    }
+
     public var body: some View {
         Button(action: action) {
             HStack(spacing: AtlanSpace.xs) {
@@ -59,23 +64,24 @@ public struct AtlanButton: View {
                     icon.image(size: 16, weight: .bold)
                 }
             }
-            .foregroundStyle(style.fill.foreground)
+            .foregroundStyle(fill.foreground)
             .padding(.horizontal, AtlanSpace.md)
             .frame(maxWidth: .infinity, minHeight: AtlanLayout.touchTargetMin)
             .background {
                 RoundedRectangle(cornerRadius: AtlanRadius.md, style: .continuous)
-                    .fill(isPressed ? style.fill.pressedBackground : style.fill.background)
+                    .fill(isPressed ? fill.pressedBackground : fill.background)
             }
             .overlay {
-                if style == .outline {
+                if style == .outline, isEnabled {
                     RoundedRectangle(cornerRadius: AtlanRadius.md, style: .continuous)
                         .strokeBorder(Color.atlAccentSecondary, lineWidth: 1.5)
                 }
             }
             // Press lifts and lands. It never scales below 1.0.
-            .offset(y: isPressed ? 0 : AtlanMotion.pressOffset)
-            .atlShadow(isPressed ? .sm : .md)
-            .opacity(isEnabled ? 1 : 0.4)
+            // A disabled control does not lift and does not cast a shadow —
+            // elevation is what says "pressable".
+            .offset(y: isEnabled && !isPressed ? AtlanMotion.pressOffset : 0)
+            .atlShadow(isEnabled ? (isPressed ? .sm : .md) : .sm)
         }
         .buttonStyle(.plain)
         .atlAnimation(AtlanMotion.precision, value: isPressed)

@@ -37,6 +37,20 @@ struct RootView: View {
         }
         // Both Why states: a sourced explanation, and the enforcement path when
         // no verified source exists.
+        if CommandLine.arguments.contains("onboarding") {
+            return AnyView(OnboardingView { _ in })
+        }
+        // Spanish paths exist so long ES strings can be eyeballed: they must
+        // flow to another line, never shrink the type.
+        if CommandLine.arguments.contains("onboardingES") {
+            return AnyView(OnboardingView(startingIn: .spanish) { _ in })
+        }
+        if CommandLine.arguments.contains("onboardingCalibrationES") {
+            return AnyView(OnboardingView(startingIn: .spanish, at: .calibration) { _ in })
+        }
+        if CommandLine.arguments.contains("onboardingTunedES") {
+            return AnyView(OnboardingView(startingIn: .spanish, at: .tuned) { _ in })
+        }
         if CommandLine.arguments.contains("swapSheet") {
             let model = TodayModel()
             if let proposal = StubAdaptationEngine().propose(

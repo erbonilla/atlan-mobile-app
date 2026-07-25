@@ -21,7 +21,7 @@ AtlanApp/
 │       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
 │       ├── Session/         ✅ implemented — blocks, targets, inline "i"
 │       ├── SessionSwapper/  ✅ sheet + interactive notification
-│       └── Onboarding/      ▫️ stub
+│       └── Onboarding/      ✅ four steps, EN/ES authored in pairs
 └── Packages/
     ├── AtlanDesign/
     │   ├── AtlanFoundation  Pure rules: palette, contrast engine, geometry,
@@ -78,6 +78,9 @@ These are not conventions — each one fails a build, a test, or the audit.
 | Distances never region-convert | `Measurement.atlanFormatted` (a US simulator rendered 1,000 m as "3,281 ft") |
 | Brand fonts actually load | `AtlanFonts.verify()` — the variable fonts register as "Montserrat Thin", so `.custom("Montserrat")` silently fell back |
 | 48pt touch targets | `.atlTouchTarget()` |
+| Disabled controls stay legible | `AtlanFill.disabled` — a dimmed Coral reads muddy and fails AA |
+| Language is never inferred | `AtlanLanguage` has no `.system` case and no `Locale.current` initializer |
+| ES/EN strings exist in pairs | `Bilingual` — a string exists in both languages or not at all |
 
 ## Applied corrections
 
@@ -126,7 +129,8 @@ xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface wetMode
 ```
 
 Accepted values: `wetMode` · `sessionDetail` · `whySourced` · `whyUnsourced` ·
-`swapSheet` · `swapNotification`.
+`swapSheet` · `swapNotification` · `onboarding` · `onboardingES` ·
+`onboardingCalibrationES` · `onboardingTunedES`.
 
 ### Verifying the interactive notification
 

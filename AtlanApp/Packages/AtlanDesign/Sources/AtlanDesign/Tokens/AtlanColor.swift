@@ -125,6 +125,15 @@ public struct AtlanFill: Sendable, Equatable {
         pressedBackground: AtlanPalette.tideTeal.opacity(0.10)
     )
 
+    /// Disabled. A dimmed Coral reads as muddy brown and drops the label below
+    /// AA, so disabled is its own pairing rather than an opacity applied to an
+    /// enabled one. Foam-muted on Abyss Light clears AA comfortably.
+    public static let disabled = AtlanFill(
+        background: AtlanPalette.abyssLight,
+        foreground: AtlanPalette.foam.opacity(0.45),
+        pressedBackground: AtlanPalette.abyssLight
+    )
+
     /// Ghost — text only.
     public static let ghost = AtlanFill(
         background: .clear,
