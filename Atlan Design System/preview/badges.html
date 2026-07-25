@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Badges & Tags" subtitle="Pills, soft states, content tags" viewport="700x180" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:22px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 12px;border-radius:9999px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;}
+.b-teal{background:#0E8A9A;color:#fff;}
+.b-coral{background:#FF6A3D;color:#fff;}
+.b-outline{background:transparent;color:#ECF7F8;border:1px solid rgba(236,247,248,.35);}
+.b-soft-teal{background:rgba(14,138,154,.20);color:#7AD7E0;}
+.b-soft-coral{background:rgba(255,106,61,.18);color:#FFB394;}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;font-family:'Lato',sans-serif;font-size:12px;color:var(--fg-2);border:1px solid var(--hairline);}
+.dot{width:6px;height:6px;border-radius:50%;}
+.lbl{width:100%;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-2);}
+</style></head>
+<body><div class="card">
+  <div class="lbl">Badges</div>
+  <span class="badge b-teal">Subscribed</span>
+  <span class="badge b-coral">Action required</span>
+  <span class="badge b-outline">Beta</span>
+  <span class="badge b-soft-teal"><span class="dot" style="background:#7AD7E0"></span>Z3 · Threshold</span>
+  <span class="badge b-soft-coral"><span class="dot" style="background:#FF6A3D"></span>Above threshold</span>
+  <div class="lbl">Tags</div>
+  <span class="tag">Pool</span><span class="tag">Open water</span><span class="tag">Triathlon</span><span class="tag">Juniors</span>
+</div></body></html>

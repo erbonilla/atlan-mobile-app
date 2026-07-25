@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- @dsCard group="Colors" name="WCAG Contrast" subtitle="Approved pairings + the Teal-on-Dark caveat" viewport="700x230" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);padding:0;}
+.card{padding:22px 24px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hairline);}
+th{font-family:var(--font-heading);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em;color:var(--fg-2);}
+.chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-data);font-size:12px;padding:4px 10px;border-radius:9999px;}
+.pass{background:rgba(14,138,154,.15);color:#7AD7E0;}
+.warn{background:rgba(255,106,61,.15);color:#FF9E7E;}
+.sample{display:inline-block;padding:4px 10px;border-radius:6px;font-family:var(--font-heading);font-weight:700;font-size:13px;text-transform:uppercase;}
+</style></head>
+<body><div class="card">
+<table>
+<thead><tr><th>Pair</th><th>Sample</th><th>Ratio</th><th>WCAG</th></tr></thead>
+<tbody>
+<tr><td>Foam on Abyss</td><td><span class="sample" style="background:#0B2A3C;color:#ECF7F8;">Body 16px</span></td><td>11.8:1</td><td><span class="chip pass">AAA · all sizes</span></td></tr>
+<tr><td>Coral on Abyss</td><td><span class="sample" style="background:#0B2A3C;color:#FF6A3D;">CTA / Heading</span></td><td>5.2:1</td><td><span class="chip pass">AA · all sizes</span></td></tr>
+<tr><td>Teal on Abyss</td><td><span class="sample" style="background:#0B2A3C;color:#0E8A9A;font-size:18px;">Large text only</span></td><td>3.8:1</td><td><span class="chip warn">AA Large only · ≥18px bold</span></td></tr>
+<tr><td>Abyss on Foam</td><td><span class="sample" style="background:#ECF7F8;color:#0B2A3C;">Body 16px</span></td><td>11.8:1</td><td><span class="chip pass">AAA · all sizes</span></td></tr>
+</tbody>
+</table>
+</div></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Cards" subtitle="Standard + Data card (teal stripe)" viewport="700x180" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:22px 24px;display:grid;grid-template-columns:1.05fr 1fr;gap:16px;}
+.c{padding:18px;border-radius:16px;border:1px solid rgba(14,138,154,.20);background:#0F3A50;box-shadow:0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(236,247,248,.10);}
+.c.data{border-left:4px solid #0E8A9A;}
+.eyebrow{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7AD7E0;margin-bottom:8px;}
+.h{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 6px;color:#ECF7F8;}
+.p{font-family:'Lato',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(236,247,248,.78);margin:0;}
+.num{font-family:'Roboto Mono',monospace;font-weight:500;font-size:32px;color:#ECF7F8;line-height:1;margin:6px 0 4px;}
+.sub{font-family:'Roboto Mono',monospace;font-size:11px;color:#FF9E7E;}
+.row{display:flex;justify-content:space-between;align-items:flex-end;}
+.tag{font-family:'Montserrat',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(14,138,154,.20);color:#7AD7E0;padding:3px 8px;border-radius:9999px;}
+</style></head>
+<body><div class="card">
+  <div class="c">
+    <div class="eyebrow">Pillar 01</div>
+    <h3 class="h">Scientific Integrity</h3>
+    <p class="p">We don't guess; we measure. Every protocol is backed by data and biomechanical proof.</p>
+  </div>
+  <div class="c data">
+    <div class="row">
+      <div>
+        <div class="eyebrow">Pace · this week</div>
+        <div class="num">2:15</div>
+        <div class="sub">↓ 8% vs baseline</div>
+      </div>
+      <div class="tag">Z3</div>
+    </div>
+  </div>
+</div></body></html>

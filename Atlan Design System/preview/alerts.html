@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Alerts" subtitle="Info · Success · Warning · Error" viewport="700x210" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:10px;border:1px solid;}
+.alert .ic{width:22px;height:22px;flex-shrink:0;}
+.title{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px;}
+.msg{font-family:'Lato',sans-serif;font-size:13px;line-height:1.45;margin:0;color:var(--fg-2);}
+.a-info{background:rgba(14,138,154,.10);border-color:rgba(14,138,154,.35);}
+.a-info .title,.a-info .ic{color:#7AD7E0;}
+.a-success{background:rgba(14,138,154,.10);border-color:rgba(14,138,154,.35);}
+.a-success .title,.a-success .ic{color:#7AD7E0;}
+.a-warn{background:rgba(255,106,61,.08);border-color:rgba(255,106,61,.40);}
+.a-warn .title,.a-warn .ic{color:#FF9E7E;}
+.a-err{background:rgba(255,106,61,.10);border-color:rgba(255,106,61,.55);}
+.a-err .title,.a-err .ic{color:#FFB394;}
+</style></head>
+<body><div class="card">
+  <div class="alert a-info"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><div><p class="title">Heads up</p><p class="msg">Threshold test in 3 days. Taper begins Monday.</p></div></div>
+  <div class="alert a-success"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Z"/></svg><div><p class="title">All set</p><p class="msg">Plan synced to Garmin · 9 sessions scheduled.</p></div></div>
+  <div class="alert a-warn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M236.8,188.09,149.35,36.22a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"/></svg><div><p class="title">Above threshold</p><p class="msg">HR drifted into Z5 for the final 8 min. Recovery: 48h.</p></div></div>
+  <div class="alert a-err"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24ZM165.66,154.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg><div><p class="title">Sync failed</p><p class="msg">Couldn't reach your Garmin. Retry, or pair manually.</p></div></div>
+</div></body></html>

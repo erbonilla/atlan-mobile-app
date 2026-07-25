@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- @dsCard group="Spacing" name="Motion — Liquid Precision" subtitle="0.6s liquid vs 0.2s precision easings" viewport="700x190" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:24px;display:flex;gap:18px;}
+.col{flex:1;border:1px solid var(--hairline);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;background:#0F3A50;}
+.lbl{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-2);}
+.spec{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--fg-3);}
+.demo{height:42px;border-radius:8px;position:relative;overflow:hidden;}
+.demo .dot{position:absolute;top:50%;width:30px;height:30px;border-radius:50%;transform:translateY(-50%);}
+.liquid .dot{left:6px;background:#0E8A9A;animation:liquid 2.4s var(--ease-liquid) infinite alternate;}
+.snap .dot{left:6px;background:#FF6A3D;animation:snap 1s var(--ease-snap) infinite alternate;}
+@keyframes liquid{to{left:calc(100% - 36px);}}
+@keyframes snap{to{left:calc(100% - 36px);}}
+.use{font-size:11px;line-height:1.45;color:var(--fg-2);}
+</style></head>
+<body><div class="card">
+  <div class="col">
+    <div class="lbl">LIQUID · Organic</div>
+    <div class="demo liquid"><div class="dot"></div></div>
+    <div class="spec">0.6s · cubic-bezier(.25,.46,.45,.94)</div>
+    <div class="use">Hero fades · page transitions · card hover lifts · nav reveals.</div>
+  </div>
+  <div class="col">
+    <div class="lbl">PRECISION · Snappy</div>
+    <div class="demo snap"><div class="dot"></div></div>
+    <div class="spec">0.2s · cubic-bezier(.4,0,.2,1)</div>
+    <div class="use">Button clicks · form validation · metric counters · data updates.</div>
+  </div>
+</div></body></html>

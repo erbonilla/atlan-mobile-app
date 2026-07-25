@@ -1,0 +1,148 @@
+# Atlan — iOS
+
+Scaffold for the Atlan Performance iOS app. Built from `ATLAN_iOS_DESIGN_SPEC.md`
+and `ATLAN_iOS_ACTION_PLAN.md`, with the corrections from
+`ATLAN_CONFLICTS_TO_RESOLVE.md` already applied to the token layer.
+
+```
+AtlanApp/
+├── Atlan.xcodeproj          Xcode 16 project — file-system synchronized groups,
+│                            so new files under Atlan/ appear automatically
+├── project.yml              XcodeGen spec (regeneration path only)
+├── Atlan/                   App target
+│   ├── AtlanApp.swift
+│   ├── RootView.swift       Three roots by gesture — no tab bar
+│   ├── Info.plist           UIAppFonts · dark-locked · HealthKit strings
+│   ├── Assets.xcassets
+│   ├── Resources/Fonts/     Outfit + Montserrat (Lato/Roboto Mono outstanding)
+│   └── Features/
+│       ├── Today/           ✅ implemented — the 6-element budget + navigation
+│       ├── WetMode/         ✅ implemented — swipe zones, 16:1, offline pill
+│       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
+│       ├── Session/         ✅ implemented — blocks, targets, inline "i"
+│       ├── SessionSwapper/  ▫️ stub — Phase 3, needs the notification extension
+│       └── Onboarding/      ▫️ stub
+└── Packages/
+    ├── AtlanDesign/
+    │   ├── AtlanFoundation  Pure rules: palette, contrast engine, geometry,
+    │   │                    voice ratios. No UI framework — builds anywhere.
+    │   ├── AtlanDesign      SwiftUI layer: colors, type, glass, components
+    │   └── atlan-audit      Dependency-free verification executable
+    ├── AtlanCore/           Domain models + adaptation engine (stubbed)
+    └── AtlanContent/        "Why" entries; Citation is non-optional by design
+```
+
+## Getting started
+
+```bash
+open AtlanApp/Atlan.xcodeproj
+```
+
+Select the **Atlan** scheme and an iPhone simulator, then run. Local packages
+resolve automatically on first open.
+
+## Verifying the design system
+
+The measurable rules — contrast floors, geometry floors, voice-ratio
+consistency — are enforced by an executable that needs no Xcode and no test
+framework:
+
+```bash
+cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
+```
+
+30 checks. Exits non-zero on failure, so it drops straight into CI.
+
+To regenerate the verified contrast table for the docs:
+
+```bash
+cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit --table
+```
+
+The same assertions exist as a Swift Testing suite in
+`Tests/AtlanFoundationTests` for running inside Xcode.
+
+## Rules the code enforces
+
+These are not conventions — each one fails a build, a test, or the audit.
+
+| Rule | Enforced by |
+|---|---|
+| No literal hex outside `AtlanBrandHex` | `Color(atlanHex:)` is the only constructor, and it takes a token |
+| Buttons cannot choose their own label color | `AtlanFill` pairs fg+bg; `AtlanButton` has no color parameter |
+| Every shipped pairing clears WCAG AA | `atlan-audit` · `ContrastTests` |
+| Wet Mode geometry stays above platform minimums | `LayoutFloors` suite |
+| No `missed` session state exists | `Session.State` has no such case |
+| Every "Why" carries a citation | `Citation` is non-optional in `WhyEntry` |
+| Reduce Motion is respected | `.atlAnimation(_:value:)` resolves it; use it instead of `.animation` |
+| Distances never region-convert | `Measurement.atlanFormatted` (a US simulator rendered 1,000 m as "3,281 ft") |
+| Brand fonts actually load | `AtlanFonts.verify()` — the variable fonts register as "Montserrat Thin", so `.custom("Montserrat")` silently fell back |
+| 48pt touch targets | `.atlTouchTarget()` |
+
+## Applied corrections
+
+The token layer already reflects the conflict resolutions, so the code is
+correct regardless of when the source design system catches up:
+
+- **C-01** — primary CTA is Abyss Navy on Coral (5.23:1), not white (2.85:1).
+  The pressed state keeps Coral Spark rather than dropping to Coral Dark;
+  darkening raises contrast for a white label but *lowers* it for a navy one
+  (3.90:1). Press feedback is elevation, which is what the design system
+  specifies for the active state anyway. **The audit caught this one.**
+- **C-03 / C-07** — `abyssDeep #061A26` is tokenized and Wet Mode renders on it.
+  That is what carries the 16.25:1, not Abyss Navy.
+- **C-04** — link colors are mode-aware and lighten on a dark canvas.
+- **C-05 / C-06** — Wet Mode zones are expressed as a viewport fraction, not the
+  unbuildable `320 × 360 px`.
+- **C-10** — onboarding is encoded Hero-leading, matching the prose. Confirm the
+  direction before re-exporting the case study.
+- **C-17c** — CTAs use a Phosphor glyph, not a unicode `→`.
+
+## Verified on device
+
+Built and run on an iPhone 17 simulator (iOS 27). Today and Wet Mode both
+render; screenshots reviewed. Six defects were found and fixed only because the
+app was actually launched rather than assumed to work:
+
+1. **Primary button pressed state** failed AA (3.90:1) — caught by `atlan-audit`.
+2. **Distance rendered as "3,281 ft"** for a 1,000 m swim — `Measurement.formatted`
+   region-converts by default.
+3. **Montserrat and Outfit never loaded.** Their variable fonts register the Thin
+   instance (`Montserrat-Thin`), so `.custom("Montserrat", …)` matched nothing and
+   SwiftUI fell back to system without warning. Weights are now set through
+   `UIFontDescriptor`'s `wght` variation axis.
+4. **Metric chip labels truncated** — a 48pt touch target inside a 77pt chip.
+5. **Wet Mode headline truncated** ("1000…"), violating "shrink, never truncate".
+   The 104pt floor was derived from a three-digit "100m".
+6. **Pause caret pointed right** for a left swipe.
+
+## Debug surfaces
+
+Surfaces that sit behind a gesture or a notification can be launched directly.
+DEBUG-only, so they cannot reach a shipped build.
+
+```bash
+xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface wetMode
+```
+
+Accepted values: `wetMode` · `sessionDetail` · `whySourced` · `whyUnsourced`.
+
+## Open items
+
+| Item | Blocks | Notes |
+|---|---|---|
+| **C-09** — Lato + Roboto Mono not bundled | Body text and every metric | `AtlanFonts.verify()` warns in debug; flip `AtlanFontFamily.isBundled` once the files land |
+| **Phosphor glyphs not vendored** | Brand icon mandate | SF Symbols stand in; `AtlanIcons.verify()` warns. Add PhosphorSwift or vendor SVGs as `phosphor/<Name>` |
+| **C-08** — no app icon | App Store submission | Needs a brand-owner decision: the square wave-glyph derivative must be sanctioned in the brand kit first |
+| Adaptation engine is a stub | Session Swapper | Property tests + SME review before any UI ships against it |
+| No persistence | Everything | SwiftData + CloudKit is Phase 2 |
+
+## Conventions
+
+- Swift 6 language mode, strict concurrency complete.
+- Dark is locked (`.preferredColorScheme(.dark)`). Light exists only for PDF export.
+- One motion personality per element — Liquid *or* Precision, never both.
+- Coral appears at most once per screen, on the primary action.
+- No emoji, no unicode symbols as icons, no hand-drawn SVGs.
+- No fail-state vocabulary anywhere: no red "missed", no streaks, no peer
+  ranking, no goal-completion bars.

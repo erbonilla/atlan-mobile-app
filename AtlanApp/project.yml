@@ -1,0 +1,65 @@
+# XcodeGen spec — regeneration path for Atlan.xcodeproj.
+#
+# The committed Atlan.xcodeproj is hand-authored using Xcode 16 file-system
+# synchronized groups, so it does not need regenerating for ordinary work:
+# adding a Swift file under Atlan/ picks it up automatically, with no pbxproj
+# churn and no merge conflicts.
+#
+# This spec exists for the cases where you do want to rebuild the project from
+# scratch — a corrupted pbxproj, a new target, or a CI job that prefers
+# generated projects:
+#
+#   brew install xcodegen && xcodegen generate
+#
+# Keep it in sync with the pbxproj when build settings change.
+
+name: Atlan
+options:
+  bundleIdPrefix: com.atlanperformance
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  AtlanDesign:
+    path: Packages/AtlanDesign
+  AtlanCore:
+    path: Packages/AtlanCore
+  AtlanContent:
+    path: Packages/AtlanContent
+
+targets:
+  Atlan:
+    type: application
+    platform: iOS
+    sources:
+      - path: Atlan
+    dependencies:
+      - package: AtlanDesign
+        product: AtlanDesign
+      - package: AtlanCore
+        product: AtlanCore
+      - package: AtlanContent
+        product: AtlanContent
+    info:
+      path: Atlan/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atlanperformance.atlan
+        INFOPLIST_FILE: Atlan/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # iPhone only for v1. Wet Mode geometry assumes a one-handed phone in a
+        # waterproof pouch; iPad needs its own layout pass before it ships.
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES

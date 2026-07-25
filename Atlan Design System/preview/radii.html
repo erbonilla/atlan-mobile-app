@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- @dsCard group="Spacing" name="Corner Radii" subtitle="4 · 8 · 16 · 24 · full" viewport="700x180" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:28px;display:flex;align-items:center;gap:22px;justify-content:center;}
+.step{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.box{width:74px;height:74px;background:linear-gradient(135deg,#0E8A9A,#0A6B78);border:1px solid rgba(236,247,248,.18);}
+.label{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-2);}
+.val{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--fg-3);}
+.r-sm{border-radius:4px;}
+.r-md{border-radius:8px;}
+.r-lg{border-radius:16px;}
+.r-xl{border-radius:24px;}
+.r-full{border-radius:9999px;}
+</style></head>
+<body><div class="card">
+  <div class="step"><div class="box r-sm"></div><div class="label">sm</div><div class="val">4px</div></div>
+  <div class="step"><div class="box r-md"></div><div class="label">md · default</div><div class="val">8px</div></div>
+  <div class="step"><div class="box r-lg"></div><div class="label">lg · card</div><div class="val">16px</div></div>
+  <div class="step"><div class="box r-xl"></div><div class="label">xl</div><div class="val">24px</div></div>
+  <div class="step"><div class="box r-full"></div><div class="label">full · pill</div><div class="val">9999</div></div>
+</div></body></html>

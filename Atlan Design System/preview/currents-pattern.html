@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="The Currents Pattern" subtitle="Linear + Organic background motifs" viewport="700x190" --><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+html,body{margin:0;background:var(--bg-1);color:var(--fg-1);font-family:var(--font-body);}
+.card{padding:0;display:grid;grid-template-columns:1fr 1fr;height:100%;}
+.cell{padding:18px 22px;display:flex;flex-direction:column;justify-content:flex-end;min-height:170px;}
+.linear{background:#0B2A3C;background-image:repeating-linear-gradient(45deg,rgba(14,138,154,.10) 0,rgba(14,138,154,.10) 2px,transparent 2px,transparent 12px);}
+.organic{background:radial-gradient(circle at 20% 50%,rgba(14,138,154,.18) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(255,106,61,.10) 0%,transparent 55%),#0B2A3C;}
+.lbl{font-family:'Montserrat',sans-serif;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7AD7E0;margin-bottom:4px;}
+.h{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:-.01em;color:#ECF7F8;margin:0 0 4px;}
+.spec{font-family:'Roboto Mono',monospace;font-size:10.5px;color:rgba(236,247,248,.55);}
+</style></head>
+<body><div class="card">
+  <div class="cell linear">
+    <div class="lbl">The Currents · Linear</div>
+    <h3 class="h">Topographic</h3>
+    <div class="spec">repeating-linear-gradient · 45° · 5% teal</div>
+  </div>
+  <div class="cell organic">
+    <div class="lbl">The Currents · Organic</div>
+    <h3 class="h">Tidal</h3>
+    <div class="spec">radial-gradients · 3% teal + coral wash</div>
+  </div>
+</div></body></html>
