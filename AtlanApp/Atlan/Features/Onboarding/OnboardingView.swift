@@ -22,8 +22,11 @@ struct OnboardingView: View {
     /// Fires with the athlete's language once the flow completes.
     var onFinish: (AtlanLanguage) -> Void
 
-    /// Debug only: jump straight into a language path to review its typography.
-    /// Production always starts at `.language` with no language chosen.
+    /// Starts the flow part-way in. Two real callers: debug entry points that
+    /// jump into a language path to review its typography, and Settings →
+    /// Re-run calibration, which reopens this component at `.calibration`
+    /// rather than growing a second copy of those four questions.
+    /// First run always starts at `.language` with no language chosen.
     init(
         startingIn language: AtlanLanguage? = nil,
         at step: Step? = nil,
@@ -31,10 +34,17 @@ struct OnboardingView: View {
     ) {
         self.onFinish = onFinish
         _language = State(initialValue: language)
-        _step = State(initialValue: step ?? (language == nil ? .language : .welcome))
+        let initial = step ?? (language == nil ? .language : .welcome)
+        _step = State(initialValue: initial)
+        // Where this flow was opened, not necessarily `.language`. Settings →
+        // "Re-run calibration" opens straight at `.calibration`, and back
+        // should stop there rather than walking the athlete into Welcome or
+        // Language — those belong to first run only.
+        _minStep = State(initialValue: initial)
     }
 
     @State private var step: Step
+    @State private var minStep: Step
     @State private var language: AtlanLanguage?
     @State private var answers: [UUID: Int] = [:]
 
@@ -67,21 +77,53 @@ struct OnboardingView: View {
         step = next
     }
 
+    /// One step back — an answer picked in error, or a second look at the
+    /// language choice, doesn't cost restarting the whole flow. Clamped to
+    /// `minStep`: a flow re-entered mid-way (Settings → recalibrate) can't be
+    /// backed out of into a first-run-only screen.
+    private func goBack() {
+        guard let previous = Step(rawValue: step.rawValue - 1),
+              previous.rawValue >= minStep.rawValue else { return }
+        step = previous
+    }
+
     /// Four quiet marks. No "2 of 4" counter shouting progress at someone who
-    /// has been in the app for thirty seconds.
+    /// has been in the app for thirty seconds. The back caret sits in a fixed
+    /// slot to their left so the marks never shift position between steps.
     private var progress: some View {
-        HStack(spacing: 6) {
-            ForEach(Step.allCases, id: \.rawValue) { candidate in
-                Capsule()
-                    .fill(candidate.rawValue <= step.rawValue
-                          ? Color.atlAccentSecondary : Color.atlHairlineStrong)
-                    .frame(width: candidate == step ? 20 : 6, height: 3)
+        HStack(spacing: AtlanSpace.sm) {
+            backButton
+            HStack(spacing: 6) {
+                ForEach(Step.allCases, id: \.rawValue) { candidate in
+                    Capsule()
+                        .fill(candidate.rawValue <= step.rawValue
+                              ? Color.atlAccentSecondary : Color.atlHairlineStrong)
+                        .frame(width: candidate == step ? 20 : 6, height: 3)
+                }
             }
+            .accessibilityHidden(true)
             Spacer()
         }
         .padding(.horizontal, AtlanSpace.md)
         .padding(.top, AtlanSpace.sm)
-        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var backButton: some View {
+        if step.rawValue > minStep.rawValue {
+            Button(action: goBack) {
+                AtlanIcon.caretLeft.image(size: 16, weight: .bold)
+                    .foregroundStyle(Color.atlTextSecondary)
+                    .frame(width: AtlanLayout.touchTargetMin, height: AtlanLayout.touchTargetMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back")
+        } else {
+            // Reserves the same width so the progress marks don't jump left
+            // on the one step that has nothing to go back to.
+            Color.clear.frame(width: AtlanLayout.touchTargetMin, height: AtlanLayout.touchTargetMin)
+        }
     }
 }
 
@@ -93,14 +135,9 @@ private struct LanguageStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.lg) {
-            VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                Text("atlan")
-                    .font(AtlanFont.wordmark)
-                    .foregroundStyle(Color.atlTextPrimary)
-                + Text(".")
-                    .font(AtlanFont.wordmark)
-                    .foregroundStyle(Color.atlAccent)
-            }
+            // The first screen of the product, and the only place the mark is
+            // given room. Larger here than anywhere else in the app.
+            AtlanLogo(.mark, height: 72)
 
             // Both prompts, at equal weight. The screen cannot address the
             // athlete in one language before they have chosen one.
