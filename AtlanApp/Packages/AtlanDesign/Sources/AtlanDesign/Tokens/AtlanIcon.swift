@@ -78,6 +78,14 @@ public struct AtlanIcon: Sendable, Equatable, Hashable {
     public static let success     = AtlanIcon("CheckCircle",    fallback: "checkmark.circle.fill")
     public static let warning     = AtlanIcon("Warning",        fallback: "exclamationmark.triangle")
     public static let play        = AtlanIcon("Play",           fallback: "play.fill")
+
+    // Session transport. Not in the design system's canonical table — the table
+    // predates an executing surface — so these follow its escape clause:
+    // "prefer the closest Phosphor match, don't substitute another library."
+    public static let pause       = AtlanIcon("Pause",          fallback: "pause.fill")
+    public static let skipForward = AtlanIcon("SkipForward",    fallback: "forward.end.fill")
+    public static let skipBack    = AtlanIcon("SkipBack",       fallback: "backward.end.fill")
+
     public static let caretRight  = AtlanIcon("CaretRight",     fallback: "chevron.right")
     public static let caretLeft   = AtlanIcon("CaretLeft",      fallback: "chevron.left")
     public static let arrowRight  = AtlanIcon("ArrowRight",     fallback: "arrow.right")
@@ -86,6 +94,11 @@ public struct AtlanIcon: Sendable, Equatable, Hashable {
     /// The "Why" affordance. Tide-outlined, never Coral — Coral is reserved for
     /// productive gestures; the "Why" is a Sage affordance.
     public static let why = AtlanIcon("Info", fallback: "info")
+
+    // Roots. Same escape clause as the transport glyphs: the canonical table
+    // predates a settings surface and a history surface.
+    public static let settings = AtlanIcon("Gear",                   fallback: "gearshape")
+    public static let history  = AtlanIcon("ClockCounterClockwise",  fallback: "clock.arrow.circlepath")
 
     // MARK: Rendering
 
@@ -151,8 +164,9 @@ public enum AtlanIcons {
          .swim, .openWater, .run, .cycle, .triathlon,
          .pace, .heartRate, .distance, .trend,
          .home, .menu, .close, .lightMode, .darkMode, .language,
-         .success, .warning, .play, .caretRight, .caretLeft,
-         .arrowRight, .externalLink, .why]
+         .success, .warning, .play, .pause, .skipForward, .skipBack,
+         .caretRight, .caretLeft, .arrowRight, .externalLink, .why,
+         .settings, .history]
     }
 
     /// Concept/weight pairs with no vendored asset. Non-empty means a glyph will
