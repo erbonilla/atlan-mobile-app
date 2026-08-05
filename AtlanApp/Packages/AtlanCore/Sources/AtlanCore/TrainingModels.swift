@@ -88,9 +88,13 @@ public struct SessionBlock: Identifiable, Codable, Sendable, Equatable, Hashable
     public let id: UUID
     public var kind: Kind
     public var detail: String
+    /// The total across every repeat — "4 × 100m" is 400m with `repeats: 4`.
     public var distance: Measurement<UnitLength>?
     public var duration: Duration?
     public var repeats: Int?
+    /// Recovery between repeats, when the coach prescribed one outright.
+    /// Left nil, `Session.plan` derives it from the send-off instead.
+    public var restBetweenReps: Duration?
 
     public enum Kind: String, Codable, Sendable {
         case warmUp, mainSet, coolDown, drill
@@ -102,7 +106,8 @@ public struct SessionBlock: Identifiable, Codable, Sendable, Equatable, Hashable
         detail: String,
         distance: Measurement<UnitLength>? = nil,
         duration: Duration? = nil,
-        repeats: Int? = nil
+        repeats: Int? = nil,
+        restBetweenReps: Duration? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -110,6 +115,7 @@ public struct SessionBlock: Identifiable, Codable, Sendable, Equatable, Hashable
         self.distance = distance
         self.duration = duration
         self.repeats = repeats
+        self.restBetweenReps = restBetweenReps
     }
 }
 
@@ -194,6 +200,25 @@ public struct MetricSummary: Identifiable, Sendable, Equatable {
 // simulator a 1,000 m swim rendered as "3,281 ft", which is not a unit any
 // pool in the world is marked in. Distances are therefore formatted with
 // `usage: .asProvided`, which keeps the unit the value was authored in.
+
+public extension Duration {
+    /// Seconds as a `TimeInterval`, for the places that must hand a duration to
+    /// a `Date` — chiefly `SessionRun`, which does its arithmetic against the
+    /// wall clock.
+    var atlanSeconds: TimeInterval {
+        let parts = components
+        return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) * 1e-18
+    }
+
+    /// `m:ss`, or `h:mm:ss` past the hour. Tabular digits are the caller's job.
+    var atlanClock: String {
+        let total = Int(atlanSeconds.rounded())
+        let (h, m, s) = (total / 3600, (total % 3600) / 60, total % 60)
+        return h > 0
+            ? String(format: "%d:%02d:%02d", h, m, s)
+            : String(format: "%d:%02d", m, s)
+    }
+}
 
 public extension Measurement where UnitType == UnitLength {
     /// Distance as the athlete reads it on the pace clock. Never region-converted.
