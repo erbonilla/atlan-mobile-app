@@ -17,12 +17,17 @@
 //  goal-progress bar · CTL/ATL/TSB strip · HR-zone pie · power curve ·
 //  sleep bars · six-tab nav · inline coach panel.
 //
+//  The three-root bottom bar is chrome owned by RootView, not an element of
+//  this screen — it is the same three destinations the page gesture always had,
+//  now labelled. Six tabs stays on the absent list. See ATLAN_iOS_DESIGN_SPEC §2.
+//
 
 import SwiftUI
 import AtlanDesign
 import AtlanCore
 
 struct TodayView: View {
+    let language: AtlanLanguage
     var onStartSession: (Session) -> Void
 
     @State private var model = TodayModel()
@@ -32,7 +37,7 @@ struct TodayView: View {
         NavigationStack {
             content
                 .navigationDestination(for: Session.self) { session in
-                    SessionDetailView(session: session, onStart: onStartSession)
+                    SessionDetailView(session: session, language: language, onStart: onStartSession)
                 }
         }
         .tint(Color.atlAccentSecondary)
@@ -46,6 +51,7 @@ struct TodayView: View {
                 if let session = model.todaySession {
                     SessionCard(
                         session: session,
+                        language: language,
                         onStart: { onStartSession(session) },
                         onWhy: { whyKey = session.rationaleKey }
                     )
@@ -59,24 +65,33 @@ struct TodayView: View {
         }
         .background(Color.atlBackground.ignoresSafeArea())
         .sheet(item: $whyKey) { key in
-            WhySheetView(rationaleKey: key)
+            WhySheetView(rationaleKey: key, language: language)
         }
     }
 
-    /// Quiet header: wordmark and date. No navigation, no badges, no bell.
+    /// Quiet header: wordmark, date, and a greeting. No navigation, no badges,
+    /// no bell.
+    ///
+    /// The greeting is the whole of the "home" the landing root needs. Before
+    /// it, the first thing on the first screen was a Coral CTA, which reads as
+    /// a demand rather than a welcome. It names the time of day and nothing
+    /// else — no name to get wrong, no streak, no "you've got this".
     private var header: some View {
-        HStack {
-            Text("atlan")
-                .font(AtlanFont.wordmark)
-                .foregroundStyle(Color.atlTextPrimary)
-            + Text(".")
-                .font(AtlanFont.wordmark)
-                .foregroundStyle(Color.atlAccent)
+        VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+            HStack {
+                // Wordmark, not the mark. A header row shared with a date has
+                // nowhere near the 60pt the stacked lockup needs — see
+                // AtlanLogo.minimumHeight.
+                AtlanLogo(.wordmark)
 
-            Spacer()
+                Spacer()
 
-            Text(model.formattedDate)
-                .atlSecondary()
+                Text(model.formattedDate(for: language))
+                    .atlSecondary()
+            }
+
+            Text(model.greeting(for: language))
+                .atlHeading(AtlanFont.h3)
         }
         .padding(.top, AtlanSpace.sm)
     }
@@ -85,15 +100,15 @@ struct TodayView: View {
     private var weeklyArc: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
             HStack {
-                Text("Weekly arc").atlEyebrow()
+                Text(Copy.weeklyArc(language)).atlEyebrow()
                 Spacer()
-                WhyAffordance { whyKey = MetricSummary.Kind.load.rationaleKey }
+                WhyAffordance(language: language) { whyKey = MetricSummary.Kind.load.rationaleKey }
             }
 
             WeeklyArcChart(week: model.week)
                 .frame(height: 120)
 
-            Text(model.arcSummary).atlSecondary()
+            Text(model.arcSummary(for: language)).atlSecondary()
         }
         .padding(AtlanSpace.md)
         .atlGlass()
@@ -101,11 +116,20 @@ struct TodayView: View {
 
     private var metricChips: some View {
         HStack(alignment: .top, spacing: AtlanSpace.xs) {
-            ForEach(model.metrics) { metric in
-                MetricChip(metric: metric) { whyKey = metric.rationaleKey }
+            ForEach(model.metrics(for: language)) { metric in
+                MetricChip(metric: metric, language: language) { whyKey = metric.rationaleKey }
             }
         }
     }
+}
+
+private enum Copy {
+    static let weeklyArc = Bilingual("Weekly arc", "Arco semanal")
+    static let todayPrefix = Bilingual("Today", "Hoy")
+    static let startSession = Bilingual("Start session", "Empezar sesión")
+    static let openSessionHint = Bilingual("Opens the full session", "Abre la sesión completa")
+    static let why = Bilingual("Why", "Por qué")
+    static let whyHint = Bilingual("Explains the reasoning, with a source", "Explica el razonamiento, con una fuente")
 }
 
 // MARK: - Why affordance
@@ -114,6 +138,7 @@ struct TodayView: View {
 // "Why" is a Sage affordance — quiet enough to ignore, visible enough to find.
 
 struct WhyAffordance: View {
+    var language: AtlanLanguage = .english
     var action: () -> Void
 
     var body: some View {
@@ -125,24 +150,30 @@ struct WhyAffordance: View {
         }
         .buttonStyle(.plain)
         .atlTouchTarget()
-        .accessibilityLabel("Why")
-        .accessibilityHint("Explains the reasoning, with a source")
+        .accessibilityLabel(WhyCopy.why(language))
+        .accessibilityHint(WhyCopy.whyHint(language))
     }
+}
+
+private enum WhyCopy {
+    static let why = Bilingual("Why", "Por qué")
+    static let whyHint = Bilingual("Explains the reasoning, with a source", "Explica el razonamiento, con una fuente")
 }
 
 // MARK: - Session card
 
 struct SessionCard: View {
     let session: Session
+    let language: AtlanLanguage
     var onStart: () -> Void
     var onWhy: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
             HStack {
-                Text("Today · \(session.discipline.rawValue.capitalized)").atlEyebrow()
+                Text("\(Copy.todayPrefix(language)) · \(session.discipline.displayName(language))").atlEyebrow()
                 Spacer()
-                if session.rationaleKey != nil { WhyAffordance(action: onWhy) }
+                if session.rationaleKey != nil { WhyAffordance(language: language, action: onWhy) }
             }
 
             // Tapping the body opens the detail; the Coral button starts the
@@ -163,10 +194,10 @@ struct SessionCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Opens the full session")
+            .accessibilityHint(Copy.openSessionHint(language))
 
             // The only Coral element on this screen.
-            AtlanButton("Start session", style: .primary, icon: .caretRight, action: onStart)
+            AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
                 .padding(.top, AtlanSpace.xs)
         }
         .padding(AtlanSpace.md)
@@ -178,11 +209,12 @@ struct SessionCard: View {
 
 struct MetricChip: View {
     let metric: MetricSummary
+    let language: AtlanLanguage
     var onWhy: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-            Text(metric.id.label)
+            Text(metric.id.label(language))
                 .atlEyebrow()
                 .lineLimit(1)
                 // "CONSISTENCY" is 11 uppercase glyphs in ~77pt of chip.
@@ -208,7 +240,7 @@ struct MetricChip: View {
         // Overlaid, not in the layout: the 48pt touch target still applies to
         // the tap region, but it no longer competes with the label for width.
         .overlay(alignment: .topTrailing) {
-            WhyAffordance(action: onWhy)
+            WhyAffordance(language: language, action: onWhy)
                 .offset(x: 6, y: -6)
         }
     }
@@ -222,6 +254,7 @@ struct MetricChip: View {
 
 struct WeeklyArcChart: View {
     let week: TrainingWeek
+    var language: AtlanLanguage = .english
 
     var body: some View {
         GeometryReader { geo in
@@ -256,8 +289,8 @@ struct WeeklyArcChart: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Weekly load arc")
-        .accessibilityValue("Load on track, week \(week.blockIndex) of \(week.blockTotal)")
+        .accessibilityLabel(ArcCopy.label(language))
+        .accessibilityValue(ArcCopy.value(language, week.blockIndex, week.blockTotal))
     }
 
     private func normalizedPoints(in size: CGSize) -> [CGPoint] {
@@ -272,37 +305,48 @@ struct WeeklyArcChart: View {
     }
 }
 
+private enum ArcCopy {
+    static func label(_ language: AtlanLanguage) -> String {
+        Bilingual("Weekly load arc", "Arco de carga semanal")(language)
+    }
+    static func value(_ language: AtlanLanguage, _ index: Int, _ total: Int) -> String {
+        switch language {
+        case .english: "Load on track, week \(index) of \(total)"
+        case .spanish: "Carga en curso, semana \(index) de \(total)"
+        }
+    }
+}
+
 // MARK: - Model
 
 @Observable
 final class TodayModel {
     var week: TrainingWeek
-    var metrics: [MetricSummary]
 
     /// Sample data for the scaffold. Phase 2 replaces this with SwiftData.
     init() {
-        let session = Session(
-            date: .now,
-            discipline: .pool,
-            title: "Threshold · ~30 min",
-            distance: Measurement(value: 1000, unit: .meters),
-            estimatedDuration: .seconds(1800),
-            intensity: .threshold,
-            blocks: [
-                SessionBlock(kind: .warmUp,   detail: "400m easy",             distance: .init(value: 400, unit: .meters)),
-                SessionBlock(kind: .mainSet,  detail: "4 × 100m at threshold", distance: .init(value: 400, unit: .meters), repeats: 4),
-                SessionBlock(kind: .coolDown, detail: "200m easy",             distance: .init(value: 200, unit: .meters)),
-            ],
-            targetPace: Pace(seconds: 95, per: Measurement(value: 100, unit: .meters)),
-            sendOff: .seconds(120),
-            rationaleKey: "why.threshold"
+        week = TrainingWeek(
+            startDate: Self.day(-3),
+            sessions: Self.sampleSessions,
+            blockIndex: 18,
+            blockTotal: 24
         )
+    }
 
-        week = TrainingWeek(startDate: .now, sessions: [session], blockIndex: 18, blockTotal: 24)
-        metrics = [
-            MetricSummary(id: .load,        state: "On track",  detail: "Week 18/24",   rationaleKey: MetricSummary.Kind.load.rationaleKey),
-            MetricSummary(id: .consistency, state: "72 days",   detail: "Sustainable", rationaleKey: MetricSummary.Kind.consistency.rationaleKey),
-            MetricSummary(id: .recovery,    state: "Good",      detail: "Sleep 7h32",  rationaleKey: MetricSummary.Kind.recovery.rationaleKey),
+    /// Computed insight text — state words and the plain-language summary of
+    /// them — not coach-authored prescription copy, so it follows the
+    /// athlete's language the same as any other chrome.
+    func metrics(for language: AtlanLanguage) -> [MetricSummary] {
+        let (loadState, loadDetail) = language == .english
+            ? ("On track", "Week 18/24") : ("En curso", "Semana 18/24")
+        let (consistencyState, consistencyDetail) = language == .english
+            ? ("72 days", "Sustainable") : ("72 días", "Sostenible")
+        let (recoveryState, recoveryDetail) = language == .english
+            ? ("Good", "Sleep 7h32") : ("Buena", "Sueño 7h32")
+        return [
+            MetricSummary(id: .load,        state: loadState,        detail: loadDetail,        rationaleKey: MetricSummary.Kind.load.rationaleKey),
+            MetricSummary(id: .consistency, state: consistencyState, detail: consistencyDetail, rationaleKey: MetricSummary.Kind.consistency.rationaleKey),
+            MetricSummary(id: .recovery,    state: recoveryState,    detail: recoveryDetail,    rationaleKey: MetricSummary.Kind.recovery.rationaleKey),
         ]
     }
 
@@ -310,22 +354,124 @@ final class TodayModel {
         week.sessions.first { Calendar.current.isDateInToday($0.date) }
     }
 
-    var formattedDate: String {
-        Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+    // MARK: Sample week
+    //
+    // Seven days around today, with three days already behind the athlete —
+    // one of them skipped, because a week where everything went to plan is not
+    // the week this product was designed for. The skipped Wednesday is what
+    // Plan and History have to render without a red mark anywhere.
+
+    private static func day(_ offset: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
     }
 
-    var arcSummary: String { "Load on track" }
+    private static var sampleSessions: [Session] {
+        [
+            Session(
+                date: day(-3), discipline: .run, title: "Aerobic · ~45 min",
+                distance: Measurement(value: 8, unit: .kilometers),
+                estimatedDuration: .seconds(2700), intensity: .aerobic,
+                blocks: [
+                    SessionBlock(kind: .warmUp,   detail: "10 min easy",  duration: .seconds(600)),
+                    SessionBlock(kind: .mainSet,  detail: "25 min steady", duration: .seconds(1500)),
+                    SessionBlock(kind: .coolDown, detail: "10 min easy",  duration: .seconds(600)),
+                ],
+                state: .completed
+            ),
+            Session(
+                date: day(-2), discipline: .strength, title: "Dryland · ~35 min",
+                estimatedDuration: .seconds(2100), intensity: .technique,
+                blocks: [
+                    SessionBlock(kind: .mainSet, detail: "3 × 12 pull-downs, rows, core", duration: .seconds(1800), repeats: 3, restBetweenReps: .seconds(90)),
+                ],
+                state: .completed
+            ),
+            Session(
+                date: day(-1), discipline: .pool, title: "Endurance · ~40 min",
+                distance: Measurement(value: 1400, unit: .meters),
+                estimatedDuration: .seconds(2400), intensity: .aerobic,
+                blocks: [
+                    SessionBlock(kind: .warmUp,   detail: "300m easy",       distance: .init(value: 300, unit: .meters)),
+                    SessionBlock(kind: .mainSet,  detail: "8 × 100m steady", distance: .init(value: 800, unit: .meters), repeats: 8),
+                    SessionBlock(kind: .coolDown, detail: "300m easy",       distance: .init(value: 300, unit: .meters)),
+                ],
+                targetPace: Pace(seconds: 105, per: Measurement(value: 100, unit: .meters)),
+                sendOff: .seconds(130),
+                // The Wednesday that didn't happen. Absorbed into the curve,
+                // never marked.
+                state: .skipped
+            ),
+            Session(
+                date: .now, discipline: .pool, title: "Threshold · ~30 min",
+                distance: Measurement(value: 1000, unit: .meters),
+                estimatedDuration: .seconds(1800), intensity: .threshold,
+                blocks: [
+                    SessionBlock(kind: .warmUp,   detail: "400m easy",             distance: .init(value: 400, unit: .meters)),
+                    SessionBlock(kind: .mainSet,  detail: "4 × 100m at threshold", distance: .init(value: 400, unit: .meters), repeats: 4),
+                    SessionBlock(kind: .coolDown, detail: "200m easy",             distance: .init(value: 200, unit: .meters)),
+                ],
+                targetPace: Pace(seconds: 95, per: Measurement(value: 100, unit: .meters)),
+                sendOff: .seconds(120),
+                rationaleKey: "why.threshold"
+            ),
+            Session(
+                date: day(1), discipline: .bike, title: "Tempo · ~75 min",
+                distance: Measurement(value: 40, unit: .kilometers),
+                estimatedDuration: .seconds(4500), intensity: .tempo,
+                blocks: [
+                    SessionBlock(kind: .warmUp,   detail: "15 min spin",        duration: .seconds(900)),
+                    SessionBlock(kind: .mainSet,  detail: "3 × 12 min at tempo", duration: .seconds(2160), repeats: 3, restBetweenReps: .seconds(300)),
+                    SessionBlock(kind: .coolDown, detail: "10 min spin",        duration: .seconds(600)),
+                ]
+            ),
+            Session(
+                date: day(2), discipline: .rest, title: "Rest",
+                estimatedDuration: .seconds(0), intensity: .recovery
+            ),
+            Session(
+                date: day(3), discipline: .openWater, title: "Open water · ~50 min",
+                distance: Measurement(value: 2000, unit: .meters),
+                estimatedDuration: .seconds(3000), intensity: .aerobic,
+                blocks: [
+                    SessionBlock(kind: .warmUp,  detail: "200m easy, sighting",   distance: .init(value: 200, unit: .meters)),
+                    SessionBlock(kind: .mainSet, detail: "3 × 600m continuous",   distance: .init(value: 1800, unit: .meters), repeats: 3, restBetweenReps: .seconds(120)),
+                ]
+            ),
+        ]
+    }
+
+    func formattedDate(for language: AtlanLanguage) -> String {
+        Date.now.formatted(
+            .dateTime.weekday(.wide).month(.abbreviated).day().locale(language.locale)
+        )
+    }
+
+    /// Time of day, nothing more. The boundaries are the ones an athlete would
+    /// recognise, not the ones a clock would: a 5 AM masters swim is a morning.
+    func greeting(for language: AtlanLanguage) -> String {
+        let pair: Bilingual = switch Calendar.current.component(.hour, from: .now) {
+        case 4..<12:  Bilingual("Good morning", "Buenos días")
+        case 12..<18: Bilingual("Good afternoon", "Buenas tardes")
+        default:      Bilingual("Good evening", "Buenas noches")
+        }
+        return pair(language)
+    }
+
+    func arcSummary(for language: AtlanLanguage) -> String {
+        Bilingual("Load on track", "Carga en curso")(language)
+    }
 }
 
 extension MetricSummary.Kind {
     var rationaleKey: String { "why.metric.\(rawValue)" }
 
-    var label: String {
-        switch self {
-        case .load:        "Load"
-        case .consistency: "Consistency"
-        case .recovery:    "Recovery"
+    func label(_ language: AtlanLanguage) -> String {
+        let pair: Bilingual = switch self {
+        case .load:        Bilingual("Load", "Carga")
+        case .consistency: Bilingual("Consistency", "Constancia")
+        case .recovery:    Bilingual("Recovery", "Recuperación")
         }
+        return pair(language)
     }
 }
 

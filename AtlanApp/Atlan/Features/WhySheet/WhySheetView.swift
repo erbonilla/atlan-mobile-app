@@ -13,9 +13,11 @@
 import SwiftUI
 import AtlanDesign
 import AtlanContent
+import AtlanCore
 
 struct WhySheetView: View {
     let rationaleKey: String
+    let language: AtlanLanguage
     @Environment(\.dismiss) private var dismiss
 
     private var entry: WhyEntry? { WhyCatalog.entry(for: rationaleKey) }
@@ -37,7 +39,7 @@ struct WhySheetView: View {
                             .foregroundStyle(Color.atlTextSecondary)
                     }
                     .atlTouchTarget()
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(Copy.close(language))
                 }
             }
         }
@@ -47,6 +49,11 @@ struct WhySheetView: View {
         .presentationBackground(Color.atlBackground)
     }
 
+    // Entry content — eyebrow, title, mechanism, bullets, prescription,
+    // citation — is authored source material from AtlanContent, the same
+    // category as a coach's session copy. It stays in the language it was
+    // authored in until that catalog is itself bilingual; only the chrome
+    // around it follows the athlete's language choice.
     private func content(_ entry: WhyEntry) -> some View {
         VStack(alignment: .leading, spacing: AtlanSpace.md) {
             Text(entry.eyebrow).atlEyebrow()
@@ -55,7 +62,7 @@ struct WhySheetView: View {
             Text(entry.mechanism).atlBody()
 
             VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                Text("Mechanism").atlEyebrow()
+                Text(Copy.mechanism(language)).atlEyebrow()
                 ForEach(entry.bullets, id: \.self) { bullet in
                     HStack(alignment: .top, spacing: AtlanSpace.xs) {
                         Circle()
@@ -77,7 +84,7 @@ struct WhySheetView: View {
     /// Visible at the same scroll depth as the claim — never footer-buried.
     private func citation(_ citation: Citation) -> some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-            Text("Reference").atlEyebrow()
+            Text(Copy.reference(language)).atlEyebrow()
             Text(citation.formatted)
                 .font(AtlanFont.small)
                 .italic()
@@ -95,14 +102,25 @@ struct WhySheetView: View {
     /// rather than quietly rendering an empty sheet.
     private var missingContent: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
-            Text("Depth").atlEyebrow()
-            Text("Explanation not yet written").atlHeading(AtlanFont.h3)
-            Text("This prescription has no sourced explanation yet. Every \u{201C}why\u{201D} carries a source, or the \u{201C}why\u{201D} doesn\u{2019}t ship.")
-                .atlSecondary()
+            Text(Copy.depth(language)).atlEyebrow()
+            Text(Copy.missingTitle(language)).atlHeading(AtlanFont.h3)
+            Text(Copy.missingBody(language)).atlSecondary()
             Text(rationaleKey)
                 .font(AtlanFont.metric(12))
                 .foregroundStyle(Color.atlTextMuted)
         }
         .padding(AtlanSpace.md)
     }
+}
+
+private enum Copy {
+    static let close = Bilingual("Close", "Cerrar")
+    static let mechanism = Bilingual("Mechanism", "Mecanismo")
+    static let reference = Bilingual("Reference", "Referencia")
+    static let depth = Bilingual("Depth", "Detalle")
+    static let missingTitle = Bilingual("Explanation not yet written", "Explicación aún no escrita")
+    static let missingBody = Bilingual(
+        "This prescription has no sourced explanation yet. Every \u{201C}why\u{201D} carries a source, or the \u{201C}why\u{201D} doesn\u{2019}t ship.",
+        "Esta prescripción todavía no tiene una explicación con fuente. Todo \u{201C}porqué\u{201D} lleva una fuente, o el \u{201C}porqué\u{201D} no sale."
+    )
 }

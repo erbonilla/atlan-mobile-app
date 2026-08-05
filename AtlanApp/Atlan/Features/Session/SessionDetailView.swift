@@ -19,6 +19,7 @@ import AtlanCore
 
 struct SessionDetailView: View {
     let session: Session
+    let language: AtlanLanguage
     var onStart: (Session) -> Void
 
     @State private var whyKey: String?
@@ -30,7 +31,7 @@ struct SessionDetailView: View {
                 blocks
                 targets
 
-                AtlanButton("Start session", style: .primary, icon: .caretRight) {
+                AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight) {
                     onStart(session)
                 }
             }
@@ -39,14 +40,16 @@ struct SessionDetailView: View {
         }
         .background(Color.atlBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0) }
+        .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0, language: language) }
     }
 
     // MARK: Header
 
     private var header: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-            Text(session.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+            Text(session.date.formatted(
+                .dateTime.weekday(.wide).month(.abbreviated).day().locale(language.locale)
+            ))
                 .atlEyebrow()
 
             HStack(alignment: .firstTextBaseline, spacing: AtlanSpace.xs) {
@@ -60,11 +63,11 @@ struct SessionDetailView: View {
 
             // The affordance sits inline with the term it explains.
             HStack(spacing: 6) {
-                Text(session.discipline.displayName)
+                Text(session.discipline.displayName(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextSecondary)
                 Text("·").foregroundStyle(Color.atlTextMuted)
-                Text(session.intensity.rawValue.capitalized)
+                Text(session.intensity.displayName(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
                 if let key = session.rationaleKey {
@@ -83,7 +86,7 @@ struct SessionDetailView: View {
             ForEach(session.blocks) { block in
                 HStack(alignment: .top, spacing: AtlanSpace.sm) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(block.kind.displayName).atlEyebrow()
+                        Text(block.kind.displayName(language)).atlEyebrow()
                         Text(block.detail)
                             .font(AtlanFont.body)
                             .foregroundStyle(Color.atlTextPrimary)
@@ -112,11 +115,14 @@ struct SessionDetailView: View {
 
     private var targets: some View {
         HStack(spacing: AtlanSpace.sm) {
-            if let pace = session.targetPace {
-                dataColumn("Target pace", "\(pace.formatted) / \(pace.per.atlanFormatted)")
+            // The pace Wet Mode will actually hold the athlete to. When they
+            // have opted into their own zones, showing the coach's figure here
+            // would contradict the countdown one screen later.
+            if let pace = session.effectivePace(with: TrainingPreferences.zones) {
+                dataColumn(Copy.targetPace(language), "\(pace.formatted) / \(pace.per.atlanFormatted)")
             }
             if let sendOff = session.sendOff {
-                dataColumn("Send-off", format(sendOff))
+                dataColumn(Copy.sendOff(language), format(sendOff))
             }
         }
     }
@@ -134,7 +140,7 @@ struct SessionDetailView: View {
     // MARK: Helpers
 
     private var durationLabel: String {
-        "~\(Int(session.estimatedDuration.components.seconds / 60)) min"
+        "~\(Int(session.estimatedDuration.components.seconds / 60)) \(Copy.min(language))"
     }
 
     private func format(_ duration: Duration) -> String {
@@ -143,31 +149,9 @@ struct SessionDetailView: View {
     }
 }
 
-// MARK: - Display names
-//
-// Kept out of AtlanCore so the model stays free of presentation concerns.
-// These become string-catalog lookups when localization lands.
-
-extension Discipline {
-    var displayName: String {
-        switch self {
-        case .pool:      "Pool"
-        case .openWater: "Open water"
-        case .run:       "Run"
-        case .bike:      "Bike"
-        case .strength:  "Strength"
-        case .rest:      "Rest"
-        }
-    }
-}
-
-extension SessionBlock.Kind {
-    var displayName: String {
-        switch self {
-        case .warmUp:   "Warm-up"
-        case .mainSet:  "Main set"
-        case .coolDown: "Cool-down"
-        case .drill:    "Drill"
-        }
-    }
+private enum Copy {
+    static let startSession = Bilingual("Start session", "Empezar sesión")
+    static let targetPace = Bilingual("Target pace", "Ritmo objetivo")
+    static let sendOff = Bilingual("Send-off", "Salida")
+    static let min = Bilingual("min", "min")
 }

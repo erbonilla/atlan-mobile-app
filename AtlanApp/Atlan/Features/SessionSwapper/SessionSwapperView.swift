@@ -29,6 +29,7 @@ import AtlanCore
 
 struct SessionSwapperView: View {
     let proposal: AdaptationProposal
+    let language: AtlanLanguage
     var onOutcome: (SwapOutcome) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -42,14 +43,14 @@ struct SessionSwapperView: View {
 
             Spacer(minLength: AtlanSpace.sm)
 
-            SlideToCommit(label: "Slide to swap") {
+            SlideToCommit(label: Copy.slideToSwap(language)) {
                 onOutcome(.accepted(proposal.alternative))
                 dismiss()
             }
 
             // "Skip today" is a legitimate outcome, so it gets a legitimate
             // control — ghost, not destructive, never red.
-            AtlanButton("Skip today", style: .ghost) {
+            AtlanButton(Copy.skipToday(language), style: .ghost) {
                 onOutcome(.skipped)
                 dismiss()
             }
@@ -60,18 +61,18 @@ struct SessionSwapperView: View {
         .presentationDetents([.height(560)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.atlBackground)
-        .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0) }
+        .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0, language: language) }
     }
 
     // MARK: Header — empathy first
 
     private var header: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-            Text("Session adjusted").atlEyebrow()
+            Text(Copy.sessionAdjusted(language)).atlEyebrow()
             // The Hero beat. Warm, brief, and never about the athlete's failure.
-            Text("Life happens.")
+            Text(Copy.lifeHappens(language))
                 .atlHeading(AtlanFont.h1)
-            Text(proposal.reason.explanation)
+            Text(proposal.reason.explanation(language))
                 .atlSecondary()
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -91,7 +92,7 @@ struct SessionSwapperView: View {
                 AtlanIcon.caretRight.image(size: 14, weight: .bold)
                     .foregroundStyle(Color.atlAccentSecondary)
                     .rotationEffect(.degrees(90))
-                Text("swapped for").atlSecondary()
+                Text(Copy.swappedFor(language)).atlSecondary()
             }
             .padding(.leading, AtlanSpace.xs)
 
@@ -104,16 +105,16 @@ struct SessionSwapperView: View {
     private func sessionRow(_ session: Session, emphasis: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: AtlanSpace.xs) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.discipline.displayName.uppercased())
+                Text(session.discipline.displayName(language).uppercased())
                     .font(AtlanFont.caption)
                     .tracking(0.8)
                     .foregroundStyle(Color.atlTextMuted)
-                Text(session.summary)
+                Text(session.summary(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(emphasis ? Color.atlTextPrimary : Color.atlTextSecondary)
             }
             Spacer(minLength: 0)
-            Text(session.durationLabel)
+            Text(session.durationLabel(language))
                 .font(AtlanFont.metric(14))
                 .monospacedDigit()
                 .foregroundStyle(emphasis ? Color.atlTextPrimary : Color.atlTextMuted)
@@ -124,10 +125,10 @@ struct SessionSwapperView: View {
 
     private var reassurance: some View {
         HStack(spacing: AtlanSpace.xs) {
-            Text("The week still works.")
+            Text(Copy.weekStillWorks(language))
                 .font(AtlanFont.body)
                 .foregroundStyle(Color.atlTextPrimary)
-            WhyAffordance { whyKey = "why.metric.load" }
+            WhyAffordance(language: language) { whyKey = "why.metric.load" }
             Spacer(minLength: 0)
         }
     }
@@ -210,30 +211,50 @@ struct SlideToCommit: View {
 private extension Session {
     /// Always derived from the session's own fields, never from a title that a
     /// caller may have carried over from somewhere else.
-    var summary: String {
-        let effort = intensity.rawValue.capitalized
+    func summary(_ language: AtlanLanguage) -> String {
+        let effort = intensity.displayName(language)
         guard let distance else { return effort }
         return "\(distance.atlanFormatted) · \(effort)"
     }
 
-    var durationLabel: String {
-        "\(Int(estimatedDuration.components.seconds / 60)) min"
+    func durationLabel(_ language: AtlanLanguage) -> String {
+        "\(Int(estimatedDuration.components.seconds / 60)) \(Copy.min(language))"
     }
 }
 
 private extension ProposalReason {
     /// Acknowledges real-world context without assigning blame. "Life happens"
     /// is the frame; these are the specifics.
-    var explanation: String {
-        switch self {
+    func explanation(_ language: AtlanLanguage) -> String {
+        let pair: Bilingual = switch self {
         case .timeConstrained:
-            "Tomorrow's window got shorter than the session needs."
+            Bilingual(
+                "Tomorrow's window got shorter than the session needs.",
+                "La ventana de mañana quedó más corta de lo que la sesión necesita."
+            )
         case .facilityUnavailable:
-            "The pool isn't reachable for this one."
+            Bilingual("The pool isn't reachable for this one.", "La piscina no está disponible para esta.")
         case .fatigueSignal:
-            "Your recent recovery suggests easing this one back."
+            Bilingual(
+                "Your recent recovery suggests easing this one back.",
+                "Tu recuperación reciente sugiere bajarle intensidad a esta."
+            )
         case .scheduleCollision:
-            "This one collides with something already on your week."
+            Bilingual(
+                "This one collides with something already on your week.",
+                "Esta choca con algo que ya tienes en tu semana."
+            )
         }
+        return pair(language)
     }
+}
+
+private enum Copy {
+    static let sessionAdjusted = Bilingual("Session adjusted", "Sesión ajustada")
+    static let lifeHappens = Bilingual("Life happens.", "Así es la vida.")
+    static let swappedFor = Bilingual("swapped for", "cambiada por")
+    static let weekStillWorks = Bilingual("The week still works.", "La semana sigue funcionando.")
+    static let slideToSwap = Bilingual("Slide to swap", "Desliza para cambiar")
+    static let skipToday = Bilingual("Skip today", "Omitir hoy")
+    static let min = Bilingual("min", "min")
 }

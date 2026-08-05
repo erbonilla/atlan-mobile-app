@@ -28,6 +28,13 @@ import AtlanCore
 enum DebugSurface: String, CaseIterable, Identifiable {
     case sessionDetail
     case wetMode
+    case wetModeWork
+    case wetModeRest
+    case wetModePaused
+    case sessionSummary
+    case plan
+    case history
+    case settings
     case whySourced
     case whyUnsourced
     case swapSheet
@@ -49,16 +56,56 @@ struct DebugSurfaceHost: View {
     @State var surface: DebugSurface?
     /// Set when a hosted surface starts a session, so Wet Mode actually opens.
     @State private var wetModeSession: Session?
+    /// The outcome of the last run, so a debug launch exercises the same
+    /// reporting path the real app records the week from.
+    @State private var lastSummary: SessionRunSummary?
 
     private let model = TodayModel()
-    private var sample: Session { model.week.sessions[0] }
+    /// Today's session, so a debug launch shows what the athlete would see —
+    /// the week's first entry is three days in the past.
+    private var sample: Session { model.todaySession ?? model.week.sessions[0] }
+
+    /// A started run, wound forward by completing the first `steps` of it.
+    ///
+    /// Built with the athlete's real settings, exactly as `WetModeView` builds
+    /// its own. An earlier version used `PlanOptions.default` here, so pace
+    /// zones appeared to do nothing when reviewed through a debug surface —
+    /// a bug in the debug path that looked like a bug in the feature.
+    private func run(advancedBy steps: Int) -> SessionRun {
+        var run = SessionRun(session: sample, options: TrainingPreferences.planOptions)
+        run.start()
+        for _ in 0..<steps { run.complete() }
+        return run
+    }
+
+    private func paused(after steps: Int) -> SessionRun {
+        var run = self.run(advancedBy: steps)
+        run.pause()
+        return run
+    }
+
+    /// Warm-up completed, first rep completed, its rest skipped, second rep
+    /// skipped — then the athlete stopped.
+    private var partialRun: SessionRun {
+        var run = SessionRun(session: sample, options: TrainingPreferences.planOptions)
+        run.start()
+        run.complete()
+        run.complete()
+        run.skip()
+        run.skip()
+        run.finish()
+        return run
+    }
 
     var body: some View {
         if let surface {
             content(for: surface)
                 .overlay(alignment: .top) { exitPill }
                 .fullScreenCover(item: $wetModeSession) { session in
-                    WetModeView(session: session) { wetModeSession = nil }
+                    WetModeView(session: session, language: .english) { summary in
+                        lastSummary = summary
+                        wetModeSession = nil
+                    }
                 }
         } else {
             // Falls through to the real app, so "exit debug" is a real exit
@@ -72,27 +119,73 @@ struct DebugSurfaceHost: View {
         switch surface {
         case .sessionDetail:
             NavigationStack {
-                SessionDetailView(session: sample) { wetModeSession = $0 }
+                SessionDetailView(session: sample, language: .english) { wetModeSession = $0 }
             }
             .tint(Color.atlAccentSecondary)
 
         case .wetMode:
-            WetModeView(session: sample) { self.surface = nil }
+            WetModeView(session: sample, language: .english) { summary in
+                lastSummary = summary
+                self.surface = nil
+            }
+
+        case .wetModeWork:
+            // Mid-set: warm-up done, resting between reps skipped past, so the
+            // rep counter and the progress track have something to show.
+            WetModeView(session: sample, language: .english, at: run(advancedBy: 3)) { summary in
+                lastSummary = summary
+                self.surface = nil
+            }
+
+        case .wetModeRest:
+            // Parked on a rest, where the headline is a live countdown and the
+            // right-hand zone reads "skip rest" rather than "complete".
+            WetModeView(session: sample, language: .english, at: run(advancedBy: 2)) { summary in
+                lastSummary = summary
+                self.surface = nil
+            }
+
+        case .wetModePaused:
+            // The control panel — skip, step back, end — which the athlete
+            // reaches by pulling down hard on the display half.
+            WetModeView(session: sample, language: .english, at: paused(after: 3), showingControls: true) { summary in
+                lastSummary = summary
+                self.surface = nil
+            }
+
+        case .sessionSummary:
+            // A deliberately partial run: two efforts done, one rep and one
+            // rest skipped. The tone rule is only testable on the case the
+            // product is tempted to editorialise about.
+            SessionSummaryView(session: sample, summary: partialRun.summary(), language: .english) {
+                self.surface = nil
+            }
 
         case .whySourced:
-            WhySheetView(rationaleKey: "why.threshold")
+            WhySheetView(rationaleKey: "why.threshold", language: .english)
 
         case .whyUnsourced:
-            WhySheetView(rationaleKey: "why.metric.recovery")
+            WhySheetView(rationaleKey: "why.metric.recovery", language: .english)
 
         case .swapSheet:
             if let proposal = StubAdaptationEngine()
                 .propose(for: sample, in: model.week, reason: .timeConstrained) {
                 Color.atlBackground.ignoresSafeArea()
                     .sheet(isPresented: .constant(true)) {
-                        SessionSwapperView(proposal: proposal) { _ in self.surface = nil }
+                        SessionSwapperView(proposal: proposal, language: .english) { _ in self.surface = nil }
                     }
             }
+
+        // The three non-Today roots, opened without the tab bar in the way, so
+        // each can be reviewed at full height on its own.
+        case .plan:
+            PlanView(language: .english, week: model.week) { wetModeSession = $0 }
+
+        case .history:
+            HistoryView(language: .english, week: model.week)
+
+        case .settings:
+            SettingsView()
 
         case .onboarding:
             OnboardingView { _ in self.surface = nil }

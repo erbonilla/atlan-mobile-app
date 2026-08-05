@@ -2,12 +2,31 @@
 //  RootView.swift
 //  Atlan
 //
-//  Three roots, reached by gesture — not a six-tab bar.
+//  Four roots — swipe between them, or tap the bar. Not a six-tab bar.
 //
 //  The case study rejected calendar-first, programs-first, and metrics-first
-//  IAs. What survived is moment-first. Six tabs is six decisions on landing;
-//  a horizontal page gesture between three roots costs zero persistent chrome
-//  and leaves Today at 100% of the first screen.
+//  IAs. What survived is moment-first, and that is unchanged: Today is still
+//  the landing root and still owns the whole first screen above the bar.
+//
+//  What changed is that the roots are now *labelled*. The original argument —
+//  "six tabs is six decisions on landing" — is an argument against six, not
+//  against a bar. Dots at the bottom of the screen told the athlete there were
+//  other places to be without saying what they were, and the gesture that
+//  reached them was undiscoverable and unavailable to anyone driving the app
+//  with VoiceOver or Switch Control.
+//
+//  "You" is gone, split into History and Settings. It was a folder — coach,
+//  history, settings, calibration — and a folder in a nav bar is a promise to
+//  grow into six tabs later. Settings in particular is the thing an athlete
+//  reaches for mid-annoyance, and burying it two taps deep inside a root named
+//  after them served nobody. `AtlanTabBar` caps the count at four.
+//
+//  FIRST RUN lands on onboarding, not on Today. Language → Welcome →
+//  Calibration → Tuned, then the app. It was built and never wired in, so every
+//  launch opened on a Coral "Start session" for a plan the athlete had not been
+//  introduced to yet.
+//
+//  The page gesture is kept. Both routes drive the same selection.
 //
 
 import SwiftUI
@@ -15,36 +34,97 @@ import AtlanDesign
 import AtlanCore
 
 struct RootView: View {
-    @State private var root: Root = .today
+    @State private var root: Root = .home
     @State private var wetModeSession: Session?
     @State private var swapProposal: AdaptationProposal?
     @State private var week = TodayModel().week
     private let engine = StubAdaptationEngine()
 
+    /// Set by the last step of onboarding. Until it is, onboarding *is* the app.
+    @AppStorage(AtlanDefaults.onboardingCompleted) private var onboarded = false
+    @AppStorage(AtlanDefaults.language) private var languageCode = AtlanLanguage.english.rawValue
+
+    /// Read fresh on every redraw, so a change in Settings reaches every root
+    /// on the next tab switch or re-render — no separate propagation needed.
+    private var language: AtlanLanguage { AtlanLanguage(rawValue: languageCode) ?? .english }
+
+    /// Declaration order is bar order, left to right, and it is also the page
+    /// order of the swipe. Home leads: it is the launch destination, and a
+    /// landing root sitting second reads as a detour from wherever the first
+    /// tab is.
     enum Root: Int, CaseIterable, Identifiable {
-        case plan, today, you
+        case home, plan, history, settings
         var id: Int { rawValue }
+
+        var title: String {
+            switch self {
+            case .home:     "Home"
+            case .plan:     "Plan"
+            case .history:  "History"
+            case .settings: "Settings"
+            }
+        }
+
+        /// The week is Structured Discipline and the moment is Home, both
+        /// straight off the canonical map. History and Settings post-date the
+        /// map and take its closest-Phosphor-match rule.
+        var icon: AtlanIcon {
+            switch self {
+            case .home:     .home
+            case .plan:     .structuredDiscipline
+            case .history:  .history
+            case .settings: .settings
+            }
+        }
     }
 
     // Debug entry points live in DebugSurfaces.swift and are selected in
     // AtlanApp, so this view is the real app and nothing else.
     var body: some View {
+        if onboarded {
+            app
+        } else {
+            // Not a sheet over Today, and not skippable: the athlete has not
+            // chosen a language yet, so there is no correct copy to show behind
+            // it. Onboarding is the app until it finishes.
+            OnboardingView { language in
+                languageCode = language.rawValue
+                withAnimation(AtlanMotion.liquid) { onboarded = true }
+            }
+        }
+    }
+
+    private var app: some View {
         TabView(selection: $root) {
-            PlanView().tag(Root.plan)
-            TodayView(onStartSession: { wetModeSession = $0 }).tag(Root.today)
-            YouView().tag(Root.you)
+            // `TodayView` keeps its name: the *screen* is still the moment-first
+            // dashboard the case study specifies, and "Today · Pool" is still
+            // what its session card says. Only the bar label is Home, because
+            // that is what a landing root is called in a nav bar.
+            TodayView(language: language, onStartSession: { wetModeSession = $0 }).tag(Root.home)
+            PlanView(language: language, week: week, onStartSession: { wetModeSession = $0 }).tag(Root.plan)
+            HistoryView(language: language, week: week).tag(Root.history)
+            SettingsView().tag(Root.settings)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .background(Color.atlBackground.ignoresSafeArea())
-        .overlay(alignment: .bottom) { rootIndicator }
+        // safeAreaInset rather than an overlay: the roots' scroll views inherit
+        // the inset, so nothing ends its content underneath the bar and no
+        // screen has to hard-code the bar's height.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            AtlanTabBar(items: tabItems, selection: $root)
+                .atlAnimation(AtlanMotion.liquid, value: root)
+        }
         // Wet Mode is a surface, not a screen — it takes the whole device and
         // offers no incidental way out.
         .fullScreenCover(item: $wetModeSession) { session in
-            WetModeView(session: session) { wetModeSession = nil }
+            WetModeView(session: session, language: language) { summary in
+                record(summary, for: session)
+                wetModeSession = nil
+            }
         }
         // The Swapper arrives; it is not navigated to.
         .sheet(item: $swapProposal) { proposal in
-            SessionSwapperView(proposal: proposal) { outcome in
+            SessionSwapperView(proposal: proposal, language: language) { outcome in
                 apply(outcome, replacing: proposal.original)
             }
         }
@@ -79,62 +159,18 @@ struct RootView: View {
         week = engine.rebalance(week, after: outcome, replacing: original)
     }
 
-    /// Three quiet marks. Position, not labels — labels would reintroduce the
-    /// tab bar this IA deliberately removed.
-    private var rootIndicator: some View {
-        HStack(spacing: AtlanSpace.xs) {
-            ForEach(Root.allCases) { candidate in
-                Capsule()
-                    .fill(candidate == root ? Color.atlAccentSecondary : Color.atlHairlineStrong)
-                    .frame(width: candidate == root ? 20 : 6, height: 3)
-            }
-        }
-        .padding(.bottom, AtlanSpace.sm)
-        .atlAnimation(AtlanMotion.liquid, value: root)
-        .accessibilityHidden(true)
+    /// Folds a finished run back into the week. A nil summary means the athlete
+    /// closed Wet Mode without starting — there is nothing to record, and the
+    /// session stays planned rather than being marked for having been looked at.
+    private func record(_ summary: SessionRunSummary?, for session: Session) {
+        guard let summary,
+              let index = week.sessions.firstIndex(where: { $0.id == session.id })
+        else { return }
+
+        week.sessions[index].state = summary.resultingState
     }
-}
 
-// MARK: - Placeholder roots
-//
-// Phase 2 work. Stubbed so the shell is navigable end-to-end from day one.
-
-struct PlanView: View {
-    var body: some View {
-        ScaffoldPlaceholder(
-            eyebrow: "Plan",
-            title: "The week, as an arc",
-            note: "Weekly arc → block view → session detail. Missed sessions are absorbed into the curve, never marked."
-        )
-    }
-}
-
-struct YouView: View {
-    var body: some View {
-        ScaffoldPlaceholder(
-            eyebrow: "You",
-            title: "Coach, history, settings",
-            note: "Coach inbox (async, relocated off the dashboard), session history with opt-in analytics, language, notifications, re-runnable calibration."
-        )
-    }
-}
-
-/// Clearly-labelled scaffold. Not a real surface yet — and it says so, rather
-/// than pretending with lorem ipsum.
-struct ScaffoldPlaceholder: View {
-    let eyebrow: String
-    let title: String
-    let note: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AtlanSpace.sm) {
-            Text(eyebrow).atlEyebrow()
-            Text(title).atlHeading(AtlanFont.h2)
-            Text(note).atlSecondary()
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(AtlanSpace.md)
-        .background(Color.atlBackground)
+    private var tabItems: [AtlanTabItem<Root>] {
+        Root.allCases.map { AtlanTabItem(id: $0, title: $0.title, icon: $0.icon) }
     }
 }

@@ -20,49 +20,12 @@
 //  demonstrable before it can be reviewed. The Spanish still needs a native ES
 //  copy editor — the case study names that as an open gap.
 //
+//  `AtlanLanguage` and `Bilingual` themselves live in AtlanCore now — every
+//  screen reads the athlete's language choice, not just onboarding.
+//
 
 import Foundation
-
-// MARK: - Language
-
-/// Language is a first-class choice, never inferred. There is deliberately no
-/// `.system` case and no initializer that reads `Locale.current`: an IP or
-/// locale guess would make the choice a default, which is the thing the design
-/// explicitly refuses.
-enum AtlanLanguage: String, CaseIterable, Identifiable, Sendable {
-    case english = "en"
-    case spanish = "es"
-
-    var id: String { rawValue }
-
-    /// Each language names itself, in itself. Never "Spanish" in an English list.
-    var endonym: String {
-        switch self {
-        case .english: "English"
-        case .spanish: "Español"
-        }
-    }
-}
-
-// MARK: - Pair
-
-/// A string that exists in both languages or not at all.
-struct Bilingual: Sendable, Equatable {
-    let en: String
-    let es: String
-
-    init(_ en: String, _ es: String) {
-        self.en = en
-        self.es = es
-    }
-
-    func callAsFunction(_ language: AtlanLanguage) -> String {
-        switch language {
-        case .english: en
-        case .spanish: es
-        }
-    }
-}
+import AtlanCore
 
 // MARK: - Copy
 

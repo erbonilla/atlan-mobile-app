@@ -10,10 +10,16 @@ import AtlanDesign
 struct AtlanApp: App {
 
     init() {
-        // Surfaces the two open asset gaps (C-09 fonts, Phosphor icons) in debug
-        // rather than letting them degrade silently in a shipped build.
+        // Surfaces open asset gaps (C-09 fonts, Phosphor icons, the brand mark)
+        // in debug rather than letting them degrade silently in a shipped build.
         AtlanFonts.verify()
         AtlanIcons.verify()
+        #if DEBUG
+        if !AtlanLogo.hasMark {
+            print("🛑 AtlanDesign: the `atlan-mark` asset is missing — the logo "
+                  + "will fall back to the type-only wordmark everywhere.")
+        }
+        #endif
         // Categories must be registered before anything is scheduled, or the
         // notification loses its action buttons and becomes a plain alert.
         SwapNotifications.shared.register()
