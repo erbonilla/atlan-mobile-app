@@ -11,15 +11,24 @@ AtlanApp/
 ├── project.yml              XcodeGen spec (regeneration path only)
 ├── Atlan/                   App target
 │   ├── AtlanApp.swift
-│   ├── RootView.swift       Three roots by gesture — no tab bar
+│   ├── RootView.swift       Home · Plan · History · Settings — bar or page
+│   │                        gesture, capped at 4
+│   ├── AtlanDefaults.swift  UserDefaults keys (preferences only, no training data)
+│   ├── TrainingPreferences  The one place UserDefaults meets AtlanCore's
+│   │                        PlanOptions — zones, default rest, auto-advance
 │   ├── Info.plist           UIAppFonts · dark-locked · HealthKit strings
-│   ├── Assets.xcassets
+│   ├── Assets.xcassets      AppIcon (the mark on Abyss Navy, flattened) ·
+│   │                        atlan-mark (vector, transparent) · phosphor/
 │   ├── Resources/            Fonts (4 families) + OFL/MIT licenses
 │   └── Features/
-│       ├── Today/           ✅ implemented — the 6-element budget + navigation
-│       ├── WetMode/         ✅ implemented — swipe zones, 16:1, offline pill
+│       ├── Today/           ✅ implemented — greeting + the 6-element budget
+│       ├── Plan/            ✅ implemented — week arc + day rows, no grid
+│       ├── History/         ✅ implemented — coach inbox + completed sessions
+│       ├── Settings/        ✅ implemented — language, notifications, calibration
+│       ├── WetMode/         ✅ implemented — the running session: countdown-first,
+│       │                    auto-advance into rest, ±15s, skip, step-back, 16:1
 │       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
-│       ├── Session/         ✅ implemented — blocks, targets, inline "i"
+│       ├── Session/         ✅ implemented — blocks, targets, inline "i", summary
 │       ├── SessionSwapper/  ✅ sheet + interactive notification
 │       └── Onboarding/      ✅ four steps, EN/ES authored in pairs
 └── Packages/
@@ -28,7 +37,8 @@ AtlanApp/
     │   │                    voice ratios. No UI framework — builds anywhere.
     │   ├── AtlanDesign      SwiftUI layer: colors, type, glass, components
     │   └── atlan-audit      Dependency-free verification executable
-    ├── AtlanCore/           Domain models + adaptation engine (stubbed)
+    ├── AtlanCore/           Domain models · plan expansion · pace zones ·
+    │                        session run state machine · adaptation engine (stubbed)
     └── AtlanContent/        "Why" entries; Citation is non-optional by design
 ```
 
@@ -133,9 +143,22 @@ argument for the normal experience.
 xcrun simctl launch booted com.atlanperformance.atlan -atlanDebugSurface wetMode
 ```
 
-Accepted values: `wetMode` · `sessionDetail` · `whySourced` · `whyUnsourced` ·
-`swapSheet` · `swapNotification` · `onboarding` · `onboardingES` ·
-`onboardingCalibrationES` · `onboardingTunedES`.
+Accepted values: `wetMode` · `wetModeWork` · `wetModeRest` · `wetModePaused` ·
+`sessionSummary` · `sessionDetail` · `plan` · `history` · `settings` ·
+`whySourced` · `whyUnsourced` · `swapSheet` · `swapNotification` ·
+`onboarding` · `onboardingES` · `onboardingCalibrationES` · `onboardingTunedES`.
+
+First run shows onboarding. To get back to it after it has been completed:
+
+```bash
+xcrun simctl spawn booted defaults delete com.atlanperformance.atlan atlan.onboarding.completed
+```
+
+The four `wetMode*` surfaces start the same view from a `SessionRun` that has
+already been wound forward — mid-set, on a rest, paused with the control panel
+up. Nothing about the view behaves differently; it simply starts where a few
+swipes would have put it, which is what makes the rest countdown and the skip
+paths screenshot-testable without a hand on the device.
 
 ### Verifying the interactive notification
 

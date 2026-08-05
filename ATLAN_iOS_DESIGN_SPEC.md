@@ -21,23 +21,33 @@ The organizing question for every screen: **what does the user need to decide in
 
 ## 2. Information architecture
 
-The case study explicitly rejected calendar-first, programs-first, and metrics-first IAs. What survived is a **moment-first** structure — three roots, reached by gesture, not by a six-tab bar.
+The case study explicitly rejected calendar-first, programs-first, and metrics-first IAs. What survived is a **moment-first** structure — four roots, reached by a labelled bottom bar *or* the horizontal page gesture, and never a six-tab bar.
 
 ```
-┌─ TODAY  (root, launch destination)
+FIRST RUN  (gated on a UserDefaults flag; the app does not exist until it ends)
+    Language → Welcome → Calibration → Tuned ──► TODAY
+
+┌─ HOME  (root, launch destination — TodayView; first in the bar)
+│   ├─ Wordmark + date          (type-only lockup; the stacked mark needs 60pt)
+│   ├─ Greeting                 (the "home" the landing root needs — no name,
+│   │                            no streak, no exhortation)
 │   ├─ Session detail ──────► "Why" sheet          (bottom sheet, .medium/.large)
 │   │       └─ Start session ─► WET MODE           (fullScreenCover, own surface)
 │   │                              └─ Session summary
 │   ├─ Weekly arc ───────────► "Why · Weekly load" sheet
 │   └─ 3 metric chips ───────► "Why" sheet each    (Load · Consistency · Recovery)
 │
-├─ PLAN   (swipe left / one gesture from Today)
-│   └─ Week arc → block view → session detail
+├─ PLAN
+│   └─ Week arc → day rows → session detail        (a list of days, not a grid)
 │
-└─ YOU    (swipe right / one gesture from Today)
-    ├─ Coach inbox        (relocated off the dashboard — async, not glanceable)
-    ├─ Session history + post-session analytics (opt-in depth)
-    └─ Settings · Language · Notifications · Calibration (re-runnable)
+├─ HISTORY
+│   ├─ Coach inbox        (relocated off the dashboard — async, not glanceable)
+│   └─ Completed sessions + volume totals          (no adherence %, no streak)
+│
+└─ SETTINGS
+    ├─ Language · Notifications · Units · Calibration (re-runnable) · Privacy
+    ├─ Pace zones     (opt-in; recalculates every target and countdown)
+    └─ Timing         (default rest · advance when the clock runs out)
 
 INTERRUPTS (not in the hierarchy — they arrive)
     ├─ Session Swapper     (interactive notification → sheet)
@@ -45,7 +55,29 @@ INTERRUPTS (not in the hierarchy — they arrive)
     └─ Widgets             (home + Lock Screen)
 ```
 
-**Why no tab bar.** Six tabs is six decisions on landing — the exact failure the deep-dive attributes to the category-typical dashboard. A page-style horizontal gesture between three roots costs zero persistent chrome and keeps Today at 100% of the first screen.
+**Why a four-tab bar, and why not six.** Six tabs is six decisions on landing — the exact failure the deep-dive attributes to the category-typical dashboard, and it remains rejected. Four is where this stops, and `AtlanTabBar` asserts it.
+
+The fourth arrived by splitting "You", which was a folder: coach, history, settings, calibration, behind one label named after the athlete. Folders in a nav bar are how a four-tab bar becomes a six-tab bar one merge at a time. Settings in particular is what an athlete reaches for mid-annoyance — the 6 AM reminder that fired on a rest day — and burying it two taps deep served nobody.
+
+This revises the original position, which was that the roots should be reachable by gesture alone with three dots to mark position. That argument conflated *how many* destinations with *whether they are labelled*, and the gesture-only version failed on three counts:
+
+- **Discoverability.** The dots said other places existed without saying what they were. Nothing on Today named "Plan" or "Settings".
+- **Accessibility.** A horizontal page swipe is not available to VoiceOver or Switch Control users in any equivalent form. Labelled buttons are.
+- **Cost.** The claimed saving was "zero persistent chrome", but the dots were already persistent chrome — roughly 20pt of it, doing less.
+
+The bar is ~64pt of glass at the `strong` variant, applied with `safeAreaInset` so every root's scroll content ends above it. Today still owns 100% of the first screen above the bar, and the page gesture still works — both routes drive the same selection. Selection is carried on three channels — icon weight (fill vs regular), colour, and an underline mark — so it never rests on hue alone.
+
+**First run is onboarding, not Today.** The four-step flow was built and never wired in, so every launch — including the very first — opened on a Coral "Start session" for a plan the athlete had not been introduced to and a language they had not chosen. It is gated on a `UserDefaults` flag and is not skippable: before step 01 there is no chosen language, so there is no correct copy to render behind it.
+
+**Bar order is Home · Plan · History · Settings**, and it is also the page order of the swipe. Home leads because it is the launch destination: a landing root sitting second reads as a detour from whatever the first tab is. The label is "Home" while the screen stays `TodayView` — the *screen* is still the moment-first dashboard the case study specifies, and its session card still reads "Today · Pool". Only the bar label changed, because "Home" is what a landing root is called in a nav bar.
+
+**Not on the bar:** a start-session button (Home owns the one Coral CTA), a coach badge (notification counts are outside the element budget), and any modal surface — Wet Mode and the Swapper take the whole screen, and a nav bar under them would offer a way to wander off mid-set.
+
+### 2.1 The mark
+
+The brand mark ships in two forms and the choice between them is geometric, not stylistic. `atlan_logo_bk.svg` is a **stacked** lockup — the word sits above the wave — so at any given height the word occupies roughly a third of it. At the 30pt a header row allows, "atlan" renders about 10pt tall and reads as a smudge. `AtlanLogo.minimumHeight` is therefore **60pt**, enforced in code: ask for the mark smaller and you get the type-only wordmark instead, because an illegible logo is worse than a legible one in a different form.
+
+So: the **mark** where there is room — onboarding at 72pt, and the app icon. The **wordmark** in chrome, where it shares a row with a date. The app icon is the mark on a full-bleed Abyss Navy square rather than the circular badge: iOS masks its own squircle, and transparent corners render black. It is flattened to opaque RGB, since App Store validation rejects a marketing icon carrying an alpha channel at all.
 
 ---
 
@@ -226,9 +258,47 @@ Auto-activates when a swim session starts. Presented as a `fullScreenCover` with
 | Offline persistence | **100%** | Timer, current set, target pace cached locally. Architectural rule, not a feature |
 | Swipe threshold | **120pt** | Rejects water droplets and finger drag from goggle adjustment |
 
-**Gesture grammar — two actions, one motion.** Right = complete set. Left = pause. Swipe down, held and harder = exit Wet Mode. Everything else — notes, settings, navigation — is unavailable until Wet Mode exits.
+**Gesture grammar — two actions, one motion.** The bottom half is two zones and never more:
 
-The **Complete** zone is the only Coral on the screen. It is the entire Hero allocation for this surface: the gesture the user wants to make most often gets the accent.
+| State | Left zone | Right zone |
+|---|---|---|
+| Ready | — (full-width) | **Start** |
+| Work step | Pause | **Complete** the rep |
+| Rest | Pause | **Skip rest** — go early |
+
+Right is always "move on", so the muscle memory survives the switch between a rep and the rest after it. Swipe down on the display half — 200pt of deliberate travel — pauses and opens the control panel. Everything else — notes, settings, navigation — is unavailable until Wet Mode exits.
+
+**Each zone takes a tap *or* a swipe, and each says so.** The original was swipe-only and failed the first person who used it: a 32pt Coral glyph over the word START reads as a button, they tapped it, and nothing happened. An affordance that looks like a button and is not one is a broken control, whatever the rationale behind it. The swipe stays — it is what works through a pouch with wet hands, and the 120pt threshold still rejects droplets — but it is the *robust* input now, not the only one. The cost is that a phantom touch can complete a rep; the answer is Previous step, which exists.
+
+**There is a visible exit.** A back chevron, top-left, the only tappable element in the display half. Before the run starts it leaves outright; once running it pauses and asks — "N of M efforts done. What you finished is saved." → *Keep going* / *Save and exit*. The pull-down gesture remains, but an undiscoverable gesture is not an exit, and Wet Mode previously had no other.
+
+The right-hand zone is the only Coral on the screen. It is the entire Hero allocation for this surface: the gesture the user wants to make most often gets the accent.
+
+**The headline is the countdown, not the distance.** On a pool deck the athlete already knows the set is 100s; what they cannot know from inside the water is how long is left of this one and when the next starts. The clock runs down, hits zero, and becomes the rest without being asked, so the set carries itself and nobody taps to find out where they are.
+
+This means every work step needs a duration, and most prescriptions do not carry one. It is derived: `100 m at 1:35/100 m` is a 95-second countdown — the same arithmetic that turns a send-off into a rest. Distance did not disappear, it moved to the line under the clock where it labels the effort (`100 m · target 1:35`) instead of competing with it. A step with nothing to derive a clock from shows distance in the headline and waits for the athlete, because a stopwatch counting up is not a target.
+
+**The set runs itself.** `SessionRun` (AtlanCore) expands the prescription into the steps actually performed — "4 × 100m" is four efforts and the three rests between them — and holds the state machine. The view owns no rules. Consequences that matter:
+
+- **Rest is a first-class step**, counted down and auto-advanced when it expires. A rest that needs a tap to end is a rest the athlete overruns while adjusting goggles.
+- **Work auto-advances too**, and that is a setting. A countdown retiring a rep the athlete is still swimming is only acceptable because ±15s exists — and because *Advance when the clock runs out* can be turned off, which returns the surface to "only the athlete knows the wall was touched". Rests advance on their own regardless.
+- **Time is wall-clock.** A suspended phone that wakes four minutes later retires every step that expired while it slept, and carries the overshoot forward rather than restarting the next rep's clock at zero.
+- **Skipping is an outcome, not a failure** — the same vocabulary as `Session.State`, which has no `missed`. Skipped steps are dimmer on the progress track, never red.
+- **Step-back exists.** Wet hands mis-swipe, and without an undo the athlete's only recovery is to fight the app mid-set.
+
+**±15s, on this step only.** The release valve on auto-advance, sitting under the supporting line: the athlete is behind the target and wants the rep, or is ahead and wants the rest to end. It edits the run, never the prescription — the next rep starts from its derived figure again. Hidden before the run starts and on steps with no clock, because there is nothing to move.
+
+### 5.4a Pace zones — the athlete's own numbers
+
+A session arrives with a target pace attached, which is the coach's estimate of the athlete's threshold. Estimates go stale: a good block makes the athlete faster, an illness makes them slower, and in both cases every derived figure downstream — countdown, send-off, rest — is wrong until someone edits the plan. **Zones** let the athlete state their threshold once (per 100 m in the pool, per km on foot) and have everything follow from it, including the Wet Mode countdown and the target shown on session detail.
+
+**Opt-in, and off by default.** The intensity multipliers that scale easy/tempo/VO₂max off threshold are a simple model, not a validated one — they carry the same caveat as `AdaptationEngine`, and the Settings screen says so in as many words. Defaulting them on would silently overwrite a coach's prescription with arithmetic, which is the "dashboard lied" failure in miniature. The bike returns no pace at all: it is governed by power, and a fabricated km split would be worse than nothing.
+
+**Control panel — behind pause only.** Resume · Skip this step · Previous step · End session, as tap targets, because the athlete is stopped and looking at the screen. Skip for an *effort* lives here rather than in a zone: an accidental swipe should never be able to drop a rep, and ending a session should cost more than a flick.
+
+### 5.4b Session summary — the tone gate
+
+Where a run lands. The single most tempting screen in the product to congratulate, score, or scold, and it does none of the three: **no adherence percentage, no streak, no "you missed 2 reps", no comparison to last week, no red, no confetti.** Distance covered is the headline whether or not it matched the prescription. A partial session is reported in the same typeface, colour, and voice as a complete one — the headline is "Session complete" or "Session logged", both statements of fact. Skipped reps are counted, because the athlete may want to know, and named "skipped", because that is what they were.
 
 **iOS-specific:** `isIdleTimerDisabled = true`; screen brightness raised to 1.0 on entry and restored on exit; heavy `UIImpactFeedbackGenerator` on commit (the only confirmation that survives a waterproof pouch); Live Activity mirrors set state to the Dynamic Island; watchOS companion engages Water Lock and takes the Digital Crown as the primary input.
 
