@@ -1,6 +1,12 @@
 .DS_Store
 .build/
 DerivedData/
+web-preview/node_modules/
+web-preview/dist/
+web-preview/*.tsbuildinfo
+web-preview/vite.config.js
+web-preview/vite.config.d.ts
+.pnpm-store/
 *.xcuserstate
 xcuserdata/
 .swiftpm/
