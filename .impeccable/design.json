@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-12T15:34:52Z",
+  "title": "Design System: Atlan",
+  "extensions": {
+    "colorMeta": {
+      "abyss-navy": {
+        "role": "neutral",
+        "displayName": "Abyss Navy",
+        "canonical": "#0B2A3C",
+        "tonalRamp": ["oklch(15% 0.05 235)", "oklch(25% 0.05 235)", "oklch(35% 0.05 235)", "oklch(47% 0.05 235)", "oklch(59% 0.05 235)", "oklch(71% 0.05 235)", "oklch(83% 0.05 235)", "oklch(95% 0.05 235)"]
+      },
+      "abyss-deep": {
+        "role": "neutral",
+        "displayName": "Abyss Deep",
+        "canonical": "#061A26",
+        "tonalRamp": ["oklch(15% 0.035 235)", "oklch(25% 0.035 235)", "oklch(35% 0.035 235)", "oklch(47% 0.035 235)", "oklch(59% 0.035 235)", "oklch(71% 0.035 235)", "oklch(83% 0.035 235)", "oklch(95% 0.035 235)"]
+      },
+      "abyss-light": {
+        "role": "neutral",
+        "displayName": "Abyss Light",
+        "canonical": "#0F3A50",
+        "tonalRamp": ["oklch(15% 0.06 230)", "oklch(25% 0.06 230)", "oklch(35% 0.06 230)", "oklch(47% 0.06 230)", "oklch(59% 0.06 230)", "oklch(71% 0.06 230)", "oklch(83% 0.06 230)", "oklch(95% 0.06 230)"]
+      },
+      "foam": {
+        "role": "neutral",
+        "displayName": "Foam",
+        "canonical": "#ECF7F8",
+        "tonalRamp": ["oklch(15% 0.01 210)", "oklch(25% 0.01 210)", "oklch(35% 0.01 210)", "oklch(47% 0.01 210)", "oklch(59% 0.01 210)", "oklch(71% 0.01 210)", "oklch(83% 0.01 210)", "oklch(95% 0.01 210)"]
+      },
+      "tide-teal": {
+        "role": "secondary",
+        "displayName": "Tide Teal",
+        "canonical": "#0E8A9A",
+        "tonalRamp": ["oklch(15% 0.10 210)", "oklch(25% 0.10 210)", "oklch(35% 0.10 210)", "oklch(47% 0.10 210)", "oklch(59% 0.10 210)", "oklch(71% 0.10 210)", "oklch(83% 0.10 210)", "oklch(95% 0.10 210)"]
+      },
+      "tide-teal-readable": {
+        "role": "secondary",
+        "displayName": "Readable Tide",
+        "canonical": "#3FB6C4",
+        "tonalRamp": ["oklch(15% 0.09 205)", "oklch(25% 0.09 205)", "oklch(35% 0.09 205)", "oklch(47% 0.09 205)", "oklch(59% 0.09 205)", "oklch(71% 0.09 205)", "oklch(83% 0.09 205)", "oklch(95% 0.09 205)"]
+      },
+      "tide-teal-dark": {
+        "role": "secondary",
+        "displayName": "Tide Teal Dark",
+        "canonical": "#0A6B78",
+        "tonalRamp": ["oklch(15% 0.08 210)", "oklch(25% 0.08 210)", "oklch(35% 0.08 210)", "oklch(47% 0.08 210)", "oklch(59% 0.08 210)", "oklch(71% 0.08 210)", "oklch(83% 0.08 210)", "oklch(95% 0.08 210)"]
+      },
+      "focus-aqua": {
+        "role": "secondary",
+        "displayName": "Focus Aqua",
+        "canonical": "#6FD3DE",
+        "tonalRamp": ["oklch(15% 0.085 205)", "oklch(25% 0.085 205)", "oklch(35% 0.085 205)", "oklch(47% 0.085 205)", "oklch(59% 0.085 205)", "oklch(71% 0.085 205)", "oklch(83% 0.085 205)", "oklch(95% 0.085 205)"]
+      },
+      "coral-spark": {
+        "role": "primary",
+        "displayName": "Coral Spark",
+        "canonical": "#FF6A3D",
+        "tonalRamp": ["oklch(15% 0.19 40)", "oklch(25% 0.19 40)", "oklch(35% 0.19 40)", "oklch(47% 0.19 40)", "oklch(59% 0.19 40)", "oklch(71% 0.19 40)", "oklch(83% 0.19 40)", "oklch(95% 0.19 40)"]
+      },
+      "coral-dark": {
+        "role": "primary",
+        "displayName": "Coral Dark",
+        "canonical": "#E0552D",
+        "tonalRamp": ["oklch(15% 0.18 40)", "oklch(25% 0.18 40)", "oklch(35% 0.18 40)", "oklch(47% 0.18 40)", "oklch(59% 0.18 40)", "oklch(71% 0.18 40)", "oklch(83% 0.18 40)", "oklch(95% 0.18 40)"]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": { "displayName": "Wordmark", "purpose": "Lowercase Atlan wordmark only." },
+      "display": { "displayName": "Display", "purpose": "Rare high-impact product and session statements." },
+      "headline": { "displayName": "Headline", "purpose": "Top-level screen titles." },
+      "title": { "displayName": "Title", "purpose": "Sheet and section-leading headings." },
+      "body": { "displayName": "Body", "purpose": "Explanations, messages, and interface copy." },
+      "label": { "displayName": "Label", "purpose": "Uppercase navigation, eyebrow, and action labels." },
+      "data": { "displayName": "Data", "purpose": "Measurements, pace, durations, timestamps, and countdowns." }
+    },
+    "shadows": [
+      { "name": "low", "value": "0 1px 2px rgba(0,0,0,0.05)", "purpose": "Quiet separation and pressed-state feedback." },
+      { "name": "medium", "value": "0 4px 12px rgba(0,0,0,0.12)", "purpose": "Pressable controls and ordinary raised surfaces." },
+      { "name": "large", "value": "0 12px 32px rgba(0,0,0,0.20)", "purpose": "Modal or high-priority separation." },
+      { "name": "preview-card", "value": "0 12px 30px rgba(3,18,27,0.16)", "purpose": "Browser-only card separation inside the phone shell." },
+      { "name": "preview-device", "value": "0 30px 90px rgba(0,0,0,0.44)", "purpose": "Browser-only phone framing on desktop." }
+    ],
+    "motion": [
+      { "name": "liquid", "value": "600ms cubic-bezier(0.25, 0.46, 0.45, 0.94)", "purpose": "Native sheet presentation, page transitions, card lifts, and chart drawing." },
+      { "name": "precision", "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Button, set-completion, counter, and data-state feedback." },
+      { "name": "preview-enter", "value": "420ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Browser-only screen and overlay entrances; reduced motion resolves it to near-instant." }
+    ],
+    "breakpoints": [
+      { "name": "preview-mobile", "value": "760px" },
+      { "name": "preview-short-height", "value": "780px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Session Action",
+      "kind": "button",
+      "refersTo": "button-primary-web-preview",
+      "description": "The browser preview's single full-width Coral action for starting or advancing a session.",
+      "html": "<button class=\"ds-primary-action\">START SESSION <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-primary-action { width: 100%; min-height: 56px; padding: 0 20px; border: 0; border-radius: 8px; background: #ff6a3d; color: #0b2a3c; font: 800 13px/1 Montserrat, sans-serif; letter-spacing: .07em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: transform .18s, box-shadow .18s; } .ds-primary-action svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; } .ds-primary-action:hover { box-shadow: 0 4px 12px rgba(0,0,0,.12); } .ds-primary-action:active { transform: scale(.985); box-shadow: inset 0 2px 5px rgba(11,42,60,.24); } .ds-primary-action:focus-visible { outline: 3px solid #6fd3de; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Choice",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A full-width choice used when onboarding needs equal, non-Coral options.",
+      "html": "<button class=\"ds-secondary-choice\">ENGLISH</button>",
+      "css": ".ds-secondary-choice { width: 100%; min-height: 56px; padding: 0 20px; border: 1px solid rgba(14,138,154,.44); border-radius: 8px; background: rgba(15,58,80,.4); color: #ecf7f8; font: 750 13px/1 Montserrat, sans-serif; text-transform: uppercase; cursor: pointer; transition: background .2s, border-color .2s; } .ds-secondary-choice:hover { background: rgba(14,138,154,.11); border-color: #3fb6c4; } .ds-secondary-choice:active { background: #0a6b78; } .ds-secondary-choice:focus-visible { outline: 3px solid #6fd3de; outline-offset: 3px; }"
+    },
+    {
+      "name": "Session Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "A calm tonal card that presents one prescription, its rationale, and its single action.",
+      "html": "<section class=\"ds-session-card\"><span class=\"ds-session-label\">TODAY · POOL</span><strong class=\"ds-session-distance\">1000 <small>m</small></strong><span class=\"ds-session-meta\">Threshold · ~30 min</span></section>",
+      "css": ".ds-session-card { padding: 24px; border: 1px solid rgba(14,138,154,.23); border-radius: 16px; background: rgba(15,58,80,.62); color: #ecf7f8; box-shadow: 0 12px 30px rgba(3,18,27,.16); display: grid; gap: 8px; } .ds-session-label { color: #3fb6c4; font: 760 11px/1.3 Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; } .ds-session-distance { margin-top: 14px; font: 400 48px/1 \"Roboto Mono\", monospace; letter-spacing: -.04em; } .ds-session-distance small { font-size: .44em; } .ds-session-meta { color: rgba(236,247,248,.76); font: 400 15px/1.45 Lato, sans-serif; }"
+    },
+    {
+      "name": "Why Control",
+      "kind": "button",
+      "description": "A compact visual mark inside a full 48px rationale target.",
+      "html": "<button class=\"ds-why\" aria-label=\"Why\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.4 9a2.8 2.8 0 1 1 5.2 1.4c-.6 1-2.6 1.5-2.6 3\"/><path d=\"M12 17h.01\"/></svg></button>",
+      "css": ".ds-why { width: 48px; height: 48px; border: 0; background: transparent; color: #3fb6c4; display: grid; place-items: center; cursor: pointer; } .ds-why svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .ds-why:hover { color: #6fd3de; } .ds-why:active { background: rgba(236,247,248,.06); border-radius: 9999px; } .ds-why:focus-visible { outline: 3px solid #6fd3de; outline-offset: 3px; border-radius: 9999px; }"
+    },
+    {
+      "name": "Four-Root Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-tab",
+      "description": "The app's fixed four-root bottom navigation with text and underline selection cues.",
+      "html": "<nav class=\"ds-tab-bar\" aria-label=\"Main navigation\"><button class=\"ds-tab active\"><span>HOME</span></button><button class=\"ds-tab\"><span>PLAN</span></button><button class=\"ds-tab\"><span>HISTORY</span></button><button class=\"ds-tab\"><span>SETTINGS</span></button></nav>",
+      "css": ".ds-tab-bar { min-width: 340px; display: grid; grid-template-columns: repeat(4,1fr); background: rgba(11,42,60,.97); border-top: 1px solid rgba(14,138,154,.23); } .ds-tab { position: relative; min-height: 66px; border: 0; background: transparent; color: rgba(236,247,248,.70); font: 700 11px/1 Montserrat, sans-serif; letter-spacing: .06em; cursor: pointer; } .ds-tab.active { color: #ecf7f8; } .ds-tab.active::after { content: \"\"; position: absolute; width: 18px; height: 2px; border-radius: 2px; background: #0e8a9a; bottom: 4px; left: 50%; transform: translateX(-50%); } .ds-tab:hover { color: #ecf7f8; background: rgba(236,247,248,.04); } .ds-tab:focus-visible { outline: 3px solid #6fd3de; outline-offset: -3px; }"
+    },
+    {
+      "name": "Settings Toggle",
+      "kind": "custom",
+      "description": "A grouped settings row whose selected state pairs Tide Teal Dark with a Foam thumb.",
+      "html": "<button class=\"ds-setting-row\" role=\"switch\" aria-checked=\"true\"><span><strong>SESSION REMINDERS</strong><small>Before planned sessions</small></span><i class=\"ds-switch on\"><b></b></i></button>",
+      "css": ".ds-setting-row { width: 100%; min-height: 64px; padding: 9px 14px; border: 0; background: rgba(15,58,80,.42); color: #ecf7f8; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; cursor: pointer; } .ds-setting-row > span { display: grid; gap: 3px; } .ds-setting-row strong { font: 700 12px/1.3 Montserrat, sans-serif; letter-spacing: .04em; } .ds-setting-row small { color: rgba(236,247,248,.76); font: 400 11px/1.35 Lato, sans-serif; } .ds-switch { position: relative; flex: 0 0 46px; width: 46px; height: 28px; border-radius: 9999px; background: rgba(236,247,248,.12); } .ds-switch b { position: absolute; width: 22px; height: 22px; border-radius: 9999px; top: 3px; left: 3px; background: #ecf7f8; box-shadow: 0 2px 6px rgba(0,0,0,.24); transition: transform .25s cubic-bezier(.22,1,.36,1); } .ds-switch.on { background: #0a6b78; } .ds-switch.on b { transform: translateX(18px); } .ds-setting-row:hover { background: rgba(15,58,80,.58); } .ds-setting-row:focus-visible { outline: 3px solid #6fd3de; outline-offset: 3px; }"
+    },
+    {
+      "name": "Preview Rail Shortcut",
+      "kind": "nav",
+      "description": "Browser-only desktop navigation around the artifact; it is not a native Atlan component.",
+      "html": "<button class=\"ds-preview-shortcut active\"><span>HOME</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button>",
+      "css": ".ds-preview-shortcut { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: rgba(236,247,248,.76); font: 400 13px/1.5 Lato, sans-serif; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; transition: background .2s, color .2s, transform .2s; } .ds-preview-shortcut svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; } .ds-preview-shortcut.active { color: #ecf7f8; background: rgba(14,138,154,.15); } .ds-preview-shortcut:hover { color: #ecf7f8; background: rgba(236,247,248,.06); transform: translateX(2px); } .ds-preview-shortcut:focus-visible { outline: 3px solid #6fd3de; outline-offset: 3px; }"
+    },
+    {
+      "name": "Wet Mode Completion Zone",
+      "kind": "custom",
+      "description": "The signature high-glare completion action occupying a large Wet Mode zone.",
+      "html": "<button class=\"ds-wet-complete\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg><strong>COMPLETE</strong><small>SWEEP →</small></button>",
+      "css": ".ds-wet-complete { min-width: 180px; min-height: 250px; border: 0; background: #ff6a3d; color: #0b2a3c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; cursor: pointer; } .ds-wet-complete svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; } .ds-wet-complete strong { font: 700 14px/1 Montserrat, sans-serif; letter-spacing: .06em; } .ds-wet-complete small { color: rgba(11,42,60,.7); font: 400 11px/1.3 Lato, sans-serif; } .ds-wet-complete:hover { box-shadow: inset 0 0 0 2px rgba(11,42,60,.2); } .ds-wet-complete:active { box-shadow: inset 0 3px 10px rgba(11,42,60,.28); } .ds-wet-complete:focus-visible { outline: 3px solid #6fd3de; outline-offset: -6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Current",
+    "overview": "Atlan is an ocean-dark, moment-first product world: the interface stays calm while the athlete reads the day, understands the prescription, and takes one useful action. Abyss Navy carries the environment, Foam carries meaning, Tide Teal reports state, and Coral Spark appears only when the interface asks for a productive commitment. The effect is measured and legible rather than competitive, celebratory, or dashboard-dense.\n\nThis document has two scopes. Global Atlan rules govern the native app and any faithful adaptation: palette roles, font roles, the 8-point rhythm, accessible pairings, disciplined glass, four-root navigation, and action hierarchy. Web preview only rules describe the browser preview station in web-preview: its desktop shortcut rail, phone-scale shell, responsive collapse, and sample-data disclosures. Preview composition must never be copied back into SwiftUI as product navigation.",
+    "keyCharacteristics": [
+      "Ocean-dark canvases with restrained tonal layering",
+      "Four fonts with strict, non-interchangeable jobs",
+      "Tide Teal for state and provenance; Coral Spark for one productive action",
+      "Rounded, hairline-defined surfaces instead of dense dashboard chrome",
+      "A calm app shell that yields to high-contrast Wet Mode when the session starts",
+      "Explicit separation between illustrative preview data and live product state"
+    ],
+    "rules": [
+      { "name": "The One Coral Action Rule", "body": "Show at most one Coral productive action on a screen; Coral is not decoration, status wallpaper, or a second CTA color.", "section": "colors" },
+      { "name": "The Teal Means State Rule", "body": "Use Tide Teal for state, selection, provenance, charts, and borders; use Readable Tide or Foam for small text on dark surfaces.", "section": "colors" },
+      { "name": "The Ocean Is Home Rule", "body": "The product surface is dark. Light mode exists for native export, not as an alternate browser-preview theme.", "section": "colors" },
+      { "name": "The Four Jobs Rule", "body": "Outfit is the wordmark, Montserrat is heading and action, Lato is reading, and Roboto Mono is measurement; never swap their roles for variety.", "section": "typography" },
+      { "name": "The Metric Stays Numeric Rule", "body": "Distances, pace, time, and countdowns use Roboto Mono with tabular numerals so state changes do not shift the layout.", "section": "typography" },
+      { "name": "The Artifact Leads Rule", "body": "The working app occupies the first viewport at phone scale; browser explanation stays narrow, secondary, and outside the app shell.", "section": "layout" },
+      { "name": "The Disclosure Travels Rule", "body": "Desktop provenance lives in the rail; mobile provenance moves into the app frame when that rail disappears.", "section": "layout" },
+      { "name": "The Glass Must Explain Water Rule", "body": "Translucency belongs on cards, sheets, and navigation where layering is functional; it is not a decorative glaze for every container.", "section": "elevation" },
+      { "name": "The Tonal First Rule", "body": "Establish depth with Abyss tones and hairlines before adding shadow; accent-colored glow is not the default elevation language of the shipped preview.", "section": "elevation" },
+      { "name": "The Few Silhouettes Rule", "body": "Cards, controls, sheets, and pills each keep one recognizable radius role; do not turn every label or container into a capsule.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do keep Abyss Navy, Foam, Tide Teal, and Coral Spark in their established semantic roles.",
+      "Do preserve the four font jobs and tabular numerals for changing measurements.",
+      "Do keep every interactive target at least 48px in the browser preview and preserve visible keyboard focus.",
+      "Do label illustrative training plans, messages, and session results as preview-only sample data wherever browser composition changes disclosure visibility.",
+      "Do honor reduced motion and preserve a legible state change when animation is removed.",
+      "Do keep browser-only preview framing outside the product information architecture."
+    ],
+    "donts": [
+      "Don't reinterpret Atlan as a metrics dashboard, competitive scoreboard, or desktop admin shell.",
+      "Don't show streaks, red missed states, peer ranking, goal-completion bars, hype, or shame vocabulary.",
+      "Don't place more than one Coral productive action on a screen or use Coral as ambient decoration.",
+      "Don't use base Tide Teal for small text on Abyss backgrounds; use Readable Tide or Foam after checking contrast.",
+      "Don't imply that preview state is a live account, persistent training record, completed adaptation engine, HealthKit or CloudKit sync, or production notification delivery.",
+      "Don't copy the preview rail, device bezel, or desktop stage into the native app."
+    ]
+  }
+}
