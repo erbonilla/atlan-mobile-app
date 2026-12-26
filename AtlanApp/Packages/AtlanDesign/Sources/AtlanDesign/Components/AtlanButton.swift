@@ -67,6 +67,8 @@ public struct AtlanButton: View {
             .foregroundStyle(fill.foreground)
             .padding(.horizontal, AtlanSpace.md)
             .frame(maxWidth: .infinity, minHeight: AtlanLayout.touchTargetMin)
+            // A ghost or outline fill is clear, and clear does not take taps.
+            .contentShape(Rectangle())
             .background {
                 RoundedRectangle(cornerRadius: AtlanRadius.md, style: .continuous)
                     .fill(isPressed ? fill.pressedBackground : fill.background)
