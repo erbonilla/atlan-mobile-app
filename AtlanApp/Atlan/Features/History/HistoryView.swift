@@ -27,14 +27,11 @@ struct HistoryView: View {
     /// Ended weeks, newest first, holding only recorded sessions.
     var pastWeeks: [TrainingWeek] = []
 
-    /// Everything already behind the athlete, most recent first.
+    /// What the athlete has done this week, most recent first. A later day's
+    /// session finished early counts; the example week's own results do not.
     private var past: [Session] {
         week.sessions
-            .filter { session in
-                guard session.discipline != .rest, session.state != .planned else { return false }
-                // Finishing a later day's session early still counts as done.
-                return session.state == .completed || session.date < .now
-            }
+            .filter(\.isRecorded)
             .sorted { $0.date > $1.date }
     }
 

@@ -212,6 +212,17 @@ struct RecordedTraining {
         #expect(log.pastWeeks.count == 3)
     }
 
+    @Test("The example week's own results are not the athlete's")
+    func exampleSessions() {
+        let swim = swim()
+        var log = TrainingLog(currentWeek: week([
+            session(state: .completed), session(state: .skipped), session(discipline: .rest), swim,
+        ]))
+        #expect(!log.currentWeek.sessions.contains(where: \.isRecorded))
+        log.record(stopped(after: 0, of: swim), forSession: swim.id)
+        #expect(log.currentWeek.sessions.filter(\.isRecorded).map(\.id) == [swim.id])
+    }
+
     @Test("What was done survives a restart")
     func persistence() throws {
         let swim = swim()

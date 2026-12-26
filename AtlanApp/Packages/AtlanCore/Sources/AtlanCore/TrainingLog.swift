@@ -58,7 +58,7 @@ public struct TrainingLog: Codable, Sendable, Equatable {
         pastWeeks.reversed().compactMap { week in
             var recorded = week
             recorded.sessions = week.sessions
-                .filter { $0.state != .planned && ($0.outcome != nil || $0.clubClass != nil) }
+                .filter(\.isRecorded)
                 .sorted { $0.date > $1.date }
             return recorded.sessions.isEmpty ? nil : recorded
         }
@@ -111,6 +111,17 @@ public extension TrainingWeek {
 }
 
 public extension Session {
+    /// Whether the athlete gave this session its result. The example week comes
+    /// with sessions already marked as completed or skipped; those are not.
+    var isRecorded: Bool {
+        guard discipline != .rest else { return false }
+        return switch state {
+        case .planned, .inProgress: false
+        case .swapped:              true
+        case .completed, .skipped:  outcome != nil || clubClass != nil
+        }
+    }
+
     /// Rest is not started, and a session that has ended is not started again.
     var isStartable: Bool {
         guard discipline != .rest else { return false }
