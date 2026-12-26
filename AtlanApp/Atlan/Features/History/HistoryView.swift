@@ -197,6 +197,8 @@ struct HistoryRow: View {
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
                     .lineLimit(1)
+                    // The class time is at the end, so it must not be cut off.
+                    .minimumScaleFactor(0.75)
             }
 
             Spacer(minLength: AtlanSpace.xs)

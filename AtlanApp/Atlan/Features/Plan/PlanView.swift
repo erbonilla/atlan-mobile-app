@@ -211,6 +211,8 @@ struct DayRow: View {
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
                     .lineLimit(1)
+                    // The class time is at the end, so it must not be cut off.
+                    .minimumScaleFactor(0.75)
                 HStack(spacing: 6) {
                     Text(session.discipline.displayName(language))
                     if let distance = session.distance {
