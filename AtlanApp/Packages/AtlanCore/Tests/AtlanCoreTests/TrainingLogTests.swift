@@ -218,7 +218,7 @@ struct RecordedTraining {
         var log = TrainingLog(currentWeek: week([
             session(state: .completed), session(state: .skipped), session(discipline: .rest), swim,
         ]))
-        #expect(!log.currentWeek.sessions.contains(where: \.isRecorded))
+        #expect(log.currentWeek.sessions.filter(\.isRecorded).isEmpty)
         log.record(stopped(after: 0, of: swim), forSession: swim.id)
         #expect(log.currentWeek.sessions.filter(\.isRecorded).map(\.id) == [swim.id])
     }
