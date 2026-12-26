@@ -40,6 +40,9 @@ public struct Session: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var rationaleKey: String?
     /// Set when this is a class on the club's timetable.
     public var clubClass: ClassSlot?
+    /// What the athlete did, once a run has ended. Nil when nothing measured
+    /// it, as with a club class.
+    public var outcome: SessionOutcome?
 
     public enum Intensity: String, Codable, Sendable {
         case recovery, aerobic, tempo, threshold, vo2max, technique
@@ -85,6 +88,33 @@ public struct Session: Identifiable, Codable, Sendable, Equatable, Hashable {
         self.state = state
         self.rationaleKey = rationaleKey
         self.clubClass = clubClass
+    }
+}
+
+/// The measured part of a finished session, as opposed to what was planned.
+public struct SessionOutcome: Codable, Sendable, Equatable, Hashable {
+    /// Nil when the workout gave no way to tell how far the athlete got.
+    public var distance: Measurement<UnitLength>?
+    public var elapsed: Duration
+
+    public init(distance: Measurement<UnitLength>?, elapsed: Duration) {
+        self.distance = distance
+        self.elapsed = elapsed
+    }
+}
+
+public extension Session {
+    /// Distance to count in a record. The planned figure stands in only when
+    /// the session was completed without being measured.
+    var completedDistance: Measurement<UnitLength>? {
+        guard state == .completed else { return nil }
+        if let outcome { return outcome.distance }
+        return distance
+    }
+
+    var completedDuration: Duration {
+        guard state == .completed else { return .zero }
+        return outcome?.elapsed ?? estimatedDuration
     }
 }
 

@@ -37,6 +37,33 @@ public struct TrainingLog: Codable, Sendable, Equatable {
         currentWeek.sessions[index].state = state
     }
 
+    /// Records a finished run: how it ended, and how much of it was done.
+    public mutating func record(_ summary: SessionRunSummary, forSession id: Session.ID) {
+        guard let index = currentWeek.sessions.firstIndex(where: { $0.id == id }) else { return }
+        let distance: Measurement<UnitLength>? = if let planned = summary.plannedDistance {
+            summary.distanceCovered ?? Measurement(value: 0, unit: planned.unit)
+        } else {
+            // Timed work has no distance per effort, so a run that stopped
+            // early cannot say how far it went.
+            summary.isComplete ? currentWeek.sessions[index].distance : nil
+        }
+        currentWeek.sessions[index].state = summary.resultingState
+        currentWeek.sessions[index].outcome = SessionOutcome(distance: distance, elapsed: summary.elapsed)
+    }
+
+    /// Ended weeks for History, newest first, holding only what the athlete
+    /// recorded. The example week's made-up sessions are never passed off as
+    /// theirs, and a week with nothing recorded is left out.
+    public var recordedPastWeeks: [TrainingWeek] {
+        pastWeeks.reversed().compactMap { week in
+            var recorded = week
+            recorded.sessions = week.sessions
+                .filter { $0.state != .planned && ($0.outcome != nil || $0.clubClass != nil) }
+                .sorted { $0.date > $1.date }
+            return recorded.sessions.isEmpty ? nil : recorded
+        }
+    }
+
     /// Starts a week of the chosen classes from `date`. Changing the choice
     /// later keeps every class that already has an outcome.
     public mutating func choose(_ choice: ClubChoice, on date: Date) {

@@ -24,6 +24,8 @@ import AtlanCore
 struct HistoryView: View {
     let language: AtlanLanguage
     let week: TrainingWeek
+    /// Ended weeks, newest first, holding only recorded sessions.
+    var pastWeeks: [TrainingWeek] = []
 
     /// Everything already behind the athlete, most recent first.
     private var past: [Session] {
@@ -41,8 +43,8 @@ struct HistoryView: View {
             VStack(alignment: .leading, spacing: AtlanSpace.lg) {
                 header
                 CoachCard(language: language)
-                totals
                 sessions
+                earlierWeeks
             }
             .padding(.horizontal, AtlanSpace.md)
             .padding(.bottom, AtlanSpace.xxl)
@@ -88,8 +90,8 @@ struct HistoryView: View {
 
     private var waterVolume: String {
         let metres = past
-            .filter { $0.state == .completed && ($0.discipline == .pool || $0.discipline == .openWater) }
-            .compactMap { $0.distance?.converted(to: .meters).value }
+            .filter { $0.discipline == .pool || $0.discipline == .openWater }
+            .compactMap { $0.completedDistance?.converted(to: .meters).value }
             .reduce(0, +)
         guard metres > 0 else { return "—" }
         return Measurement(value: metres, unit: UnitLength.meters).atlanFormatted
@@ -97,8 +99,7 @@ struct HistoryView: View {
 
     private var movingTime: String {
         let seconds = past
-            .filter { $0.state == .completed }
-            .map(\.estimatedDuration)
+            .map(\.completedDuration)
             .reduce(Duration.zero, +)
         return seconds == .zero ? "—" : seconds.atlanClock
     }
@@ -109,6 +110,7 @@ struct HistoryView: View {
     private var sessions: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
             Text(Copy.thisWeek(language)).atlEyebrow()
+            totals
 
             if past.isEmpty {
                 // An empty state that says what will fill it, and does not
@@ -125,9 +127,29 @@ struct HistoryView: View {
             }
         }
     }
+
+    @ViewBuilder
+    private var earlierWeeks: some View {
+        ForEach(pastWeeks) { week in
+            VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+                Text(Copy.weekOf(language, week.startDate)).atlEyebrow()
+                ForEach(week.sessions) { session in
+                    HistoryRow(session: session, language: language)
+                }
+            }
+        }
+    }
 }
 
 private enum Copy {
+    static func weekOf(_ language: AtlanLanguage, _ start: Date) -> String {
+        let day = start.formatted(.dateTime.day().month(.abbreviated).locale(language.locale))
+        return switch language {
+        case .english: "Week of \(day)"
+        case .spanish: "Semana del \(day)"
+        }
+    }
+
     static let history = Bilingual("History", "Historial")
     static let whatAlreadyHappened = Bilingual("What already happened", "Lo que ya pasó")
     static let headCoach = Bilingual("Head coach and founder", "Entrenador principal y fundador")
@@ -183,7 +205,8 @@ struct HistoryRow: View {
             Spacer(minLength: AtlanSpace.xs)
 
             VStack(alignment: .trailing, spacing: 2) {
-                if let distance = session.distance {
+                // What was done, or what was planned for one that was skipped.
+                if let distance = session.state == .completed ? session.completedDistance : session.distance {
                     Text(distance.atlanFormatted)
                         .font(AtlanFont.metric(15))
                         .foregroundStyle(Color.atlTextPrimary)

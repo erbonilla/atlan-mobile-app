@@ -112,7 +112,9 @@ struct RootView: View {
                 onClassDone: { store.record(.completed, for: $0) },
                 onChooseClasses: { store.choose($0) }
             ).tag(Root.plan)
-            HistoryView(language: language, week: store.week).tag(Root.history)
+            HistoryView(
+                language: language, week: store.week, pastWeeks: store.log.recordedPastWeeks
+            ).tag(Root.history)
             SettingsView().tag(Root.settings)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -181,7 +183,7 @@ struct RootView: View {
     /// session stays planned rather than being marked for having been looked at.
     private func record(_ summary: SessionRunSummary?, for session: Session) {
         guard let summary else { return }
-        store.record(summary.resultingState, for: session)
+        store.record(summary, for: session)
     }
 
     private var tabItems: [AtlanTabItem<Root>] {

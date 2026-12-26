@@ -138,3 +138,85 @@ struct SessionForDay {
         #expect(!session(discipline: .rest).isStartable)
     }
 }
+
+@Suite("History counts what was done, not what was planned")
+struct RecordedTraining {
+    /// Runs the first `efforts` of 4 × 250 m, then stops.
+    private func stopped(after efforts: Int, of session: Session) -> SessionRunSummary {
+        var run = SessionRun(session: session)
+        run.start(at: monday)
+        for _ in 0..<efforts {
+            run.complete(at: monday)
+            if run.isResting { run.skip(at: monday) }
+        }
+        let end = monday.addingTimeInterval(300)
+        run.finish(at: end)
+        return run.summary(at: end)
+    }
+
+    private func swim() -> Session {
+        var swim = session()
+        swim.blocks[0].distance = Measurement(value: 1000, unit: .meters)
+        return swim
+    }
+
+    @Test("Stopping early counts only the distance and time completed")
+    func partial() throws {
+        let swim = swim()
+        var log = TrainingLog(currentWeek: week([swim]))
+        log.record(stopped(after: 2, of: swim), forSession: swim.id)
+
+        let recorded = try #require(log.currentWeek.sessions.first)
+        #expect(recorded.state == .completed)
+        #expect(recorded.completedDistance == Measurement(value: 500, unit: .meters))
+        #expect(recorded.completedDuration == .seconds(300))
+        #expect(recorded.distance == swim.distance)
+    }
+
+    @Test("Stopping before the first effort ends counts nothing")
+    func nothingDone() throws {
+        let swim = swim()
+        var log = TrainingLog(currentWeek: week([swim]))
+        log.record(stopped(after: 0, of: swim), forSession: swim.id)
+        let recorded = try #require(log.currentWeek.sessions.first)
+        #expect(recorded.state == .skipped)
+        #expect(recorded.completedDistance == nil)
+        #expect(recorded.completedDuration == .zero)
+    }
+
+    @Test("Timed work claims its distance only when it was finished")
+    func timedWork() {
+        var timed = session(discipline: .run)
+        timed.blocks = [SessionBlock(kind: .mainSet, detail: "2 × 10 min", duration: .seconds(1200), repeats: 2)]
+        var log = TrainingLog(currentWeek: week([timed]))
+        log.record(stopped(after: 1, of: timed), forSession: timed.id)
+        #expect(log.currentWeek.sessions[0].completedDistance == nil)
+        log.record(stopped(after: 2, of: timed), forSession: timed.id)
+        #expect(log.currentWeek.sessions[0].completedDistance == timed.distance)
+    }
+
+    @Test("Past weeks show recorded sessions only, newest first")
+    func pastWeeks() {
+        let swim = swim()
+        // An example session that came already marked as completed.
+        var log = TrainingLog(currentWeek: week([session(state: .completed), swim]))
+        log.record(stopped(after: 4, of: swim), forSession: swim.id)
+
+        let club = Session.clubClass(ClassSlot(.monday, 17), at: day(7))
+        log.startNewWeekIfNeeded(on: day(7), calendar: calendar) { week([club], startingOn: day(7)) }
+        log.setState(.completed, forSession: club.id)
+        log.startNewWeekIfNeeded(on: day(14), calendar: calendar) { week([session(on: day(14))], startingOn: day(14)) }
+        log.startNewWeekIfNeeded(on: day(21), calendar: calendar) { week([], startingOn: day(21)) }
+
+        #expect(log.recordedPastWeeks.map { $0.sessions.map(\.id) } == [[club.id], [swim.id]])
+        #expect(log.pastWeeks.count == 3)
+    }
+
+    @Test("What was done survives a restart")
+    func persistence() throws {
+        let swim = swim()
+        var log = TrainingLog(currentWeek: week([swim]))
+        log.record(stopped(after: 2, of: swim), forSession: swim.id)
+        #expect(try JSONDecoder().decode(TrainingLog.self, from: JSONEncoder().encode(log)) == log)
+    }
+}

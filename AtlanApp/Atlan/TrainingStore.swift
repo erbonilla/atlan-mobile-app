@@ -59,6 +59,11 @@ final class TrainingStore {
         save()
     }
 
+    func record(_ summary: SessionRunSummary, for session: Session) {
+        log.record(summary, forSession: session.id)
+        save()
+    }
+
     func choose(_ choice: ClubChoice) {
         log.choose(choice, on: .now)
         save()
