@@ -128,6 +128,17 @@ a.check("C-03 — the 16:1 claim does NOT hold against Abyss Navy",
 a.check("Abyss Deep is deeper than the standard canvas",
         wet > AtlanContrast.ratio(Hex.foam, Hex.abyssNavy))
 
+// The Complete zone is a 16% Coral wash over Abyss Deep.
+let wash = 0.16
+let (top, base) = (AtlanBrandHex.components(Hex.coralSpark), AtlanBrandHex.components(Hex.abyssDeep))
+let completeZone = (
+    r: top.r * wash + base.r * (1 - wash),
+    g: top.g * wash + base.g * (1 - wash),
+    b: top.b * wash + base.b * (1 - wash)
+)
+let hint = AtlanContrast.ratio(AtlanBrandHex.components(Hex.foamMuted), completeZone)
+a.check("Tap or swipe hint on the Complete zone (\(fmt(hint)):1)", hint >= AtlanContrast.Level.aa.rawValue)
+
 a.section("Buttons — C-01")
 a.check("Primary: Abyss Navy on Coral (\(fmt(AtlanContrast.ratio(Hex.abyssNavy, Hex.coralSpark))):1)",
         AtlanContrast.meets(.aa, Hex.abyssNavy, Hex.coralSpark))

@@ -118,10 +118,15 @@ struct RootView: View {
         // Wet Mode is a surface, not a screen — it takes the whole device and
         // offers no incidental way out.
         .fullScreenCover(item: $wetModeSession) { session in
-            WetModeView(session: session, language: language) { summary in
-                record(summary, for: session)
-                wetModeSession = nil
-            }
+            WetModeView(
+                session: session,
+                language: language,
+                onFinish: { record($0, for: session) },
+                onExit: { summary in
+                    record(summary, for: session)
+                    wetModeSession = nil
+                }
+            )
         }
         // The Swapper arrives; it is not navigated to.
         .sheet(item: $swapProposal) { proposal in

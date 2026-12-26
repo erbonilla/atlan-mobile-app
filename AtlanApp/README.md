@@ -61,7 +61,7 @@ framework:
 cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
 ```
 
-36 checks. Exits non-zero on failure, so it drops straight into CI.
+37 checks. Exits non-zero on failure, so it drops straight into CI.
 
 To regenerate the verified contrast table for the docs:
 

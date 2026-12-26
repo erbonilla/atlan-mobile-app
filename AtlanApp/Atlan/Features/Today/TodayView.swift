@@ -229,12 +229,13 @@ struct MetricChip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+            // An eyebrow without the capitals and tracking: "CONSISTENCY" does
+            // not fit a third of the screen, even scaled down. Sentence case is
+            // also the website's rule for labels.
             Text(metric.id.label(language))
-                .atlEyebrow()
+                .font(AtlanFont.eyebrow)
+                .foregroundStyle(Color.atlAccentText)
                 .lineLimit(1)
-                // "CONSISTENCY" is 11 uppercase glyphs in ~77pt of chip.
-                // Scaling beats truncating: the label is the chip's least
-                // important element — the state word carries the meaning.
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 20)
             Text(metric.state)

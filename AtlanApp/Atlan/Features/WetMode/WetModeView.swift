@@ -60,6 +60,9 @@ import AtlanCore
 struct WetModeView: View {
     let session: Session
     let language: AtlanLanguage
+    /// Fires the moment the run ends, before the summary is dismissed, so a
+    /// session is saved even if the app is closed on that screen.
+    var onFinish: (SessionRunSummary) -> Void
     /// Reports what happened. Nil when the athlete backed out before starting —
     /// there is no outcome to record, and inventing one would mark a session
     /// the athlete never began.
@@ -85,10 +88,12 @@ struct WetModeView: View {
         language: AtlanLanguage,
         at run: SessionRun? = nil,
         showingControls: Bool = false,
+        onFinish: @escaping (SessionRunSummary) -> Void = { _ in },
         onExit: @escaping (SessionRunSummary?) -> Void
     ) {
         self.session = session
         self.language = language
+        self.onFinish = onFinish
         self.onExit = onExit
         // The athlete's zones and timing settings are applied here, at the one
         // moment a prescription becomes a runnable plan.
@@ -117,6 +122,9 @@ struct WetModeView: View {
         .overlay { if showingControls { controlPanel } }
         .overlay { if run.isFinished { summary } }
         .onReceive(clock) { tick($0) }
+        .onChange(of: run.isFinished) { _, finished in
+            if finished { onFinish(run.summary(at: .now)) }
+        }
         // A dialog, not a swipe: leaving mid-set is the one action here the
         // athlete cannot undo by carrying on.
         .confirmationDialog(
@@ -456,7 +464,8 @@ struct WetModeView: View {
                         AtlanIcon.caretRight.image(size: 10, weight: .bold)
                     }
                 }
-                .foregroundStyle(tint.opacity(0.65))
+                // Solid, not a faded tint: this is small text on a tinted zone.
+                .foregroundStyle(Color.atlTextMuted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             }

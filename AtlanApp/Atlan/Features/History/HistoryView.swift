@@ -31,7 +31,11 @@ struct HistoryView: View {
     /// Everything already behind the athlete, most recent first.
     private var past: [Session] {
         week.sessions
-            .filter { $0.discipline != .rest && $0.date < .now && $0.state != .planned }
+            .filter { session in
+                guard session.discipline != .rest, session.state != .planned else { return false }
+                // Finishing a later day's session early still counts as done.
+                return session.state == .completed || session.date < .now
+            }
             .sorted { $0.date > $1.date }
     }
 

@@ -85,7 +85,7 @@ test framework, so it drops straight into CI:
 cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
 ```
 
-36 checks. Exits non-zero on failure.
+37 checks. Exits non-zero on failure.
 
 ### Debug surfaces
 

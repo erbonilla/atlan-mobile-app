@@ -58,7 +58,10 @@ struct OnboardingView: View {
                 case .language:    LanguageStep(selection: $language, onPick: advance)
                 case .welcome:     WelcomeStep(language: resolved, onBegin: advance)
                 case .calibration: CalibrationStep(language: resolved, answers: $answers, onDone: advance)
-                case .tuned:       TunedStep(language: resolved) { onFinish(resolved) }
+                case .tuned:       TunedStep(
+                    language: resolved,
+                    notificationAnswer: answers[OnboardingCopy.notificationQuestion.id]
+                ) { onFinish(resolved) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -283,6 +286,7 @@ private struct CalibrationStep: View {
 
 private struct TunedStep: View {
     let language: AtlanLanguage
+    let notificationAnswer: Int?
     var onFinish: () -> Void
 
     var body: some View {
@@ -295,7 +299,7 @@ private struct TunedStep: View {
             // No hidden personalization: the athlete sees what the calibration
             // did, and can change it.
             VStack(spacing: 1) {
-                ForEach(Array(OnboardingCopy.settings.enumerated()), id: \.offset) { _, setting in
+                ForEach(Array(OnboardingCopy.settings(notificationAnswer: notificationAnswer).enumerated()), id: \.offset) { _, setting in
                     HStack(alignment: .top, spacing: AtlanSpace.sm) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(setting.label(language)).atlEyebrow()
