@@ -231,7 +231,9 @@ struct SessionCard: View {
                                 .foregroundStyle(Color.atlTextMuted)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // A class has no distance, so its one line of text would
+                    // otherwise be the whole target.
+                    .frame(maxWidth: .infinity, minHeight: AtlanLayout.touchTargetMin, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
