@@ -38,6 +38,8 @@ public struct Session: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var state: State
     /// Key into the "Why" content bundle. Every prescription can explain itself.
     public var rationaleKey: String?
+    /// Set when this is a class on the club's timetable.
+    public var clubClass: ClassSlot?
 
     public enum Intensity: String, Codable, Sendable {
         case recovery, aerobic, tempo, threshold, vo2max, technique
@@ -67,7 +69,8 @@ public struct Session: Identifiable, Codable, Sendable, Equatable, Hashable {
         targetPace: Pace? = nil,
         sendOff: Duration? = nil,
         state: State = .planned,
-        rationaleKey: String? = nil
+        rationaleKey: String? = nil,
+        clubClass: ClassSlot? = nil
     ) {
         self.id = id
         self.date = date
@@ -81,6 +84,7 @@ public struct Session: Identifiable, Codable, Sendable, Equatable, Hashable {
         self.sendOff = sendOff
         self.state = state
         self.rationaleKey = rationaleKey
+        self.clubClass = clubClass
     }
 }
 

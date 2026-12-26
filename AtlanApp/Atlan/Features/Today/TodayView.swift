@@ -30,6 +30,7 @@ struct TodayView: View {
     let language: AtlanLanguage
     let week: TrainingWeek
     var onStartSession: (Session) -> Void
+    var onClassDone: (Session) -> Void = { _ in }
 
     @State private var whyKey: String?
 
@@ -42,7 +43,7 @@ struct TodayView: View {
                     // Looked up again, so the screen is current after a run ends.
                     SessionDetailView(
                         session: week.sessions.first { $0.id == session.id } ?? session,
-                        language: language, onStart: onStartSession
+                        language: language, onStart: onStartSession, onClassDone: onClassDone
                     )
                 }
         }
@@ -59,12 +60,19 @@ struct TodayView: View {
                         session: session,
                         language: language,
                         onStart: { onStartSession(session) },
+                        onClassDone: onClassDone,
                         onWhy: { whyKey = session.rationaleKey }
                     )
                 }
 
-                weeklyArc
-                metricChips
+                if model.week.hasBlock {
+                    weeklyArc
+                    metricChips
+                } else {
+                    // The arc and chips are still sample figures. They are not
+                    // shown beside the athlete's real classes.
+                    nextClass
+                }
             }
             .padding(.horizontal, AtlanSpace.md)
             .padding(.bottom, AtlanSpace.xxl)
@@ -102,6 +110,22 @@ struct TodayView: View {
         .padding(.top, AtlanSpace.sm)
     }
 
+    @ViewBuilder
+    private var nextClass: some View {
+        if let next = model.week.nextSession(after: .now) {
+            SessionCard(
+                session: next,
+                prefix: next.date.formatted(.dateTime.weekday(.wide).locale(language.locale)),
+                language: language,
+                onStart: { onStartSession(next) },
+                onClassDone: onClassDone,
+                onWhy: { whyKey = next.rationaleKey }
+            )
+        } else if model.todaySession == nil {
+            Text(Copy.noMoreClasses(language)).atlSecondary()
+        }
+    }
+
     /// The one surviving chart. Load state is reported as meaning, not inputs.
     private var weeklyArc: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
@@ -131,6 +155,10 @@ struct TodayView: View {
 
 private enum Copy {
     static let weeklyArc = Bilingual("Weekly arc", "Arco semanal")
+    static let noMoreClasses = Bilingual(
+        "No more classes this week. Your next week starts on its own.",
+        "No hay más clases esta semana. La próxima empieza sola."
+    )
     static let todayPrefix = Bilingual("Today", "Hoy")
     static let startSession = Bilingual("Start session", "Empezar sesión")
     static let openSessionHint = Bilingual("Opens the full session", "Abre la sesión completa")
@@ -170,14 +198,17 @@ private enum WhyCopy {
 
 struct SessionCard: View {
     let session: Session
+    /// Names the day when it is not today.
+    var prefix: String?
     let language: AtlanLanguage
     var onStart: () -> Void
+    var onClassDone: (Session) -> Void = { _ in }
     var onWhy: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
             HStack {
-                Text("\(Copy.todayPrefix(language)) · \(session.discipline.displayName(language))").atlEyebrow()
+                Text("\(prefix ?? Copy.todayPrefix(language)) · \(session.discipline.displayName(language))").atlEyebrow()
                 Spacer()
                 if session.rationaleKey != nil { WhyAffordance(language: language, action: onWhy) }
             }
@@ -195,7 +226,7 @@ struct SessionCard: View {
                             Text(distance.atlanFormatted).atlMetric(44)
                         }
                         HStack(spacing: 6) {
-                            Text(session.title).atlSecondary()
+                            Text(session.displayTitle(language)).atlSecondary()
                             AtlanIcon.caretRight.image(size: 12)
                                 .foregroundStyle(Color.atlTextMuted)
                         }
@@ -208,7 +239,10 @@ struct SessionCard: View {
             }
 
             // The only Coral element on this screen.
-            if session.isStartable {
+            if session.clubClass != nil, session.isStartable {
+                ClassDoneButton(session: session, language: language, onDone: onClassDone)
+                    .padding(.top, AtlanSpace.xs)
+            } else if session.isStartable {
                 AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
                     .padding(.top, AtlanSpace.xs)
             } else if let label = session.state.planLabel(language) {

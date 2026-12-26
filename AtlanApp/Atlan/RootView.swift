@@ -101,8 +101,17 @@ struct RootView: View {
             // dashboard the case study specifies, and "Today · Pool" is still
             // what its session card says. Only the bar label is Home, because
             // that is what a landing root is called in a nav bar.
-            TodayView(language: language, week: store.week, onStartSession: { wetModeSession = $0 }).tag(Root.home)
-            PlanView(language: language, week: store.week, onStartSession: { wetModeSession = $0 }).tag(Root.plan)
+            TodayView(
+                language: language, week: store.week,
+                onStartSession: { wetModeSession = $0 },
+                onClassDone: { store.record(.completed, for: $0) }
+            ).tag(Root.home)
+            PlanView(
+                language: language, week: store.week, choice: store.log.clubChoice,
+                onStartSession: { wetModeSession = $0 },
+                onClassDone: { store.record(.completed, for: $0) },
+                onChooseClasses: { store.choose($0) }
+            ).tag(Root.plan)
             HistoryView(language: language, week: store.week).tag(Root.history)
             SettingsView().tag(Root.settings)
         }
@@ -143,9 +152,8 @@ struct RootView: View {
             // -atlanDebugSurface swapNotification schedules a real notification
             // so the interactive actions can be exercised on the lock screen.
             if CommandLine.arguments.contains("swapNotification"),
-               let proposal = engine.propose(
-                   for: store.week.sessions[0], in: store.week, reason: .timeConstrained
-               ) {
+               let first = store.week.sessions.first,
+               let proposal = engine.propose(for: first, in: store.week, reason: .timeConstrained) {
                 await SwapNotifications.shared.schedule(proposal, after: 5)
             }
             #endif

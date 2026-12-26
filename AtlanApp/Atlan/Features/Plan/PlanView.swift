@@ -25,7 +25,12 @@ import AtlanCore
 struct PlanView: View {
     let language: AtlanLanguage
     let week: TrainingWeek
+    let choice: ClubChoice?
     var onStartSession: (Session) -> Void
+    var onClassDone: (Session) -> Void = { _ in }
+    var onChooseClasses: (ClubChoice) -> Void = { _ in }
+
+    @State private var choosingClasses = false
 
     var body: some View {
         NavigationStack {
@@ -34,7 +39,7 @@ struct PlanView: View {
                     // Looked up again, so the screen is current after a run ends.
                     SessionDetailView(
                         session: week.sessions.first { $0.id == session.id } ?? session,
-                        language: language, onStart: onStartSession
+                        language: language, onStart: onStartSession, onClassDone: onClassDone
                     )
                 }
         }
@@ -45,24 +50,54 @@ struct PlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AtlanSpace.lg) {
                 header
-                arc
+                classes
+                if week.hasBlock { arc }
                 days
             }
             .padding(.horizontal, AtlanSpace.md)
             .padding(.bottom, AtlanSpace.xxl)
         }
         .background(Color.atlBackground.ignoresSafeArea())
+        .sheet(isPresented: $choosingClasses) {
+            ClassPickerView(language: language, current: choice, onSave: onChooseClasses)
+        }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
             Text(Copy.plan(language)).atlEyebrow()
-            Text(Copy.weekAsArc(language)).atlHeading(AtlanFont.h2)
-            Text(Copy.blockOf(language, week.blockIndex, week.blockTotal))
-                .atlSecondary()
+            Text(week.hasBlock ? Copy.weekAsArc(language) : Copy.yourWeek(language))
+                .atlHeading(AtlanFont.h2)
+            if week.hasBlock {
+                Text(Copy.blockOf(language, week.blockIndex, week.blockTotal))
+                    .atlSecondary()
+            }
         }
         .padding(.top, AtlanSpace.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The athlete's plan at the club, or the way to choose one.
+    private var classes: some View {
+        VStack(alignment: .leading, spacing: AtlanSpace.sm) {
+            Text(Copy.clubClasses(language)).atlEyebrow()
+            if let choice {
+                Text("\(choice.plan.name) · \(choice.plan.frequency(language))")
+                    .font(AtlanFont.body)
+                    .foregroundStyle(Color.atlTextPrimary)
+            } else {
+                Text(Copy.exampleWeek(language))
+                    .atlSecondary()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            AtlanButton(
+                choice == nil ? Copy.chooseClasses(language) : Copy.changeClasses(language),
+                style: choice == nil ? .secondary : .outline
+            ) { choosingClasses = true }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AtlanSpace.md)
+        .atlGlass()
     }
 
     private var arc: some View {
@@ -116,6 +151,14 @@ struct PlanView: View {
 
 private enum Copy {
     static let plan = Bilingual("Plan", "Plan")
+    static let yourWeek = Bilingual("Your classes this week", "Tus clases de esta semana")
+    static let clubClasses = Bilingual("Club classes", "Clases del club")
+    static let exampleWeek = Bilingual(
+        "This week is an example. Choose your plan and class times to see your own.",
+        "Esta semana es un ejemplo. Elige tu plan y tus horarios para ver la tuya."
+    )
+    static let chooseClasses = Bilingual("Choose my classes", "Elegir mis clases")
+    static let changeClasses = Bilingual("Change my classes", "Cambiar mis clases")
     static let weekAsArc = Bilingual("The week, as an arc", "La semana, como un arco")
 
     static func blockOf(_ language: AtlanLanguage, _ index: Int, _ total: Int) -> String {
@@ -164,7 +207,7 @@ struct DayRow: View {
                 .foregroundStyle(iconTint)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.title)
+                Text(session.displayTitle(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
                     .lineLimit(1)

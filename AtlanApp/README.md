@@ -23,8 +23,9 @@ AtlanApp/
 │   └── Features/
 │       ├── Today/           ✅ implemented — greeting + the 6-element budget
 │       ├── Plan/            ✅ implemented — week arc + day rows, no grid
-│       ├── History/         ✅ implemented — coach inbox + completed sessions
+│       ├── History/         ✅ implemented — the coach + completed sessions
 │       ├── Settings/        ✅ implemented — language, notifications, calibration
+│       ├── Club/            ✅ implemented — plan and class times, class details
 │       ├── WetMode/         ✅ implemented — the running session: countdown-first,
 │       │                    auto-advance into rest, ±15s, skip, step-back, 16:1
 │       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
@@ -37,7 +38,7 @@ AtlanApp/
     │   │                    voice ratios. No UI framework — builds anywhere.
     │   ├── AtlanDesign      SwiftUI layer: colors, type, glass, components
     │   └── atlan-audit      Dependency-free verification executable
-    ├── AtlanCore/           Domain models · plan expansion · pace zones ·
+    ├── AtlanCore/           Domain models · club timetable · plan expansion · pace zones ·
     │                        session run state machine · adaptation engine (stubbed)
     └── AtlanContent/        "Why" entries; Citation is non-optional by design
 ```

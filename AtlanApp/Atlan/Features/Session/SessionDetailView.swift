@@ -21,6 +21,7 @@ struct SessionDetailView: View {
     let session: Session
     let language: AtlanLanguage
     var onStart: (Session) -> Void
+    var onClassDone: (Session) -> Void = { _ in }
 
     @State private var whyKey: String?
 
@@ -28,10 +29,16 @@ struct SessionDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AtlanSpace.lg) {
                 header
-                blocks
-                targets
+                if let slot = session.clubClass {
+                    ClassDetails(session: session, slot: slot, language: language)
+                } else {
+                    blocks
+                    targets
+                }
 
-                if session.isStartable {
+                if session.clubClass != nil, session.isStartable {
+                    ClassDoneButton(session: session, language: language, onDone: onClassDone)
+                } else if session.isStartable {
                     AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight) {
                         onStart(session)
                     }
@@ -60,7 +67,7 @@ struct SessionDetailView: View {
                 if let distance = session.distance {
                     Text(distance.atlanFormatted).atlMetric(40)
                 }
-                Text("· \(durationLabel)")
+                Text(session.distance == nil ? durationLabel : "· \(durationLabel)")
                     .font(AtlanFont.small)
                     .foregroundStyle(Color.atlTextSecondary)
             }
@@ -71,7 +78,7 @@ struct SessionDetailView: View {
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextSecondary)
                 Text("·").foregroundStyle(Color.atlTextMuted)
-                Text(session.intensity.displayName(language))
+                Text(session.clubClass == nil ? session.intensity.displayName(language) : Copy.clubClass(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
                 if let key = session.rationaleKey {
@@ -144,7 +151,9 @@ struct SessionDetailView: View {
     // MARK: Helpers
 
     private var durationLabel: String {
-        "~\(Int(session.estimatedDuration.components.seconds / 60)) \(Copy.min(language))"
+        let minutes = "\(Int(session.estimatedDuration.components.seconds / 60)) \(Copy.min(language))"
+        // A class has a set length; a workout's is an estimate.
+        return session.clubClass == nil ? "~\(minutes)" : minutes
     }
 
     private func format(_ duration: Duration) -> String {
@@ -153,7 +162,23 @@ struct SessionDetailView: View {
     }
 }
 
+/// Offered from the day of the class on. The app cannot know the athlete went,
+/// so it asks, and it says nothing at all if they never answer.
+struct ClassDoneButton: View {
+    let session: Session
+    let language: AtlanLanguage
+    var onDone: (Session) -> Void
+
+    var body: some View {
+        if session.date < .now || Calendar.current.isDateInToday(session.date) {
+            AtlanButton(Copy.markAsDone(language), style: .primary, icon: .success) { onDone(session) }
+        }
+    }
+}
+
 private enum Copy {
+    static let markAsDone = Bilingual("Mark as done", "Marcar como hecha")
+    static let clubClass = Bilingual("Club class", "Clase del club")
     static let startSession = Bilingual("Start session", "Empezar sesión")
     static let targetPace = Bilingual("Target pace", "Ritmo objetivo")
     static let sendOff = Bilingual("Send-off", "Salida")

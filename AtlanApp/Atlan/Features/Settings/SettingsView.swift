@@ -22,7 +22,6 @@ struct SettingsView: View {
     @AppStorage(AtlanDefaults.language) private var languageCode = AtlanLanguage.english.rawValue
     @AppStorage(AtlanDefaults.notifyReminders) private var notifyReminders = true
     @AppStorage(AtlanDefaults.notifySwaps) private var notifySwaps = true
-    @AppStorage(AtlanDefaults.notifyCoach) private var notifyCoach = true
     @AppStorage(AtlanDefaults.shareTrainingData) private var shareTrainingData = false
 
     // Defaults here must match `TrainingPreferences`, which is what actually
@@ -47,7 +46,7 @@ struct SettingsView: View {
                 section(Copy.language(language)) {
                     languagePicker
                     // Honest about the seam. Chrome across the app follows
-                    // this choice; coach messages and session prescriptions
+                    // this choice; session prescriptions
                     // stay in the language they were authored in until that
                     // content pipeline is itself bilingual.
                     Text(Copy.languageCaption(language))
@@ -66,11 +65,6 @@ struct SettingsView: View {
                         Copy.sessionSwapper(language),
                         detail: Copy.sessionSwapperDetail(language),
                         isOn: $notifySwaps
-                    )
-                    toggle(
-                        Copy.coachReplies(language),
-                        detail: Copy.coachRepliesDetail(language),
-                        isOn: $notifyCoach
                     )
                 }
 
@@ -389,8 +383,8 @@ private enum Copy {
 
     static let language = Bilingual("Language", "Idioma")
     static let languageCaption = Bilingual(
-        "App text follows this choice. Coach messages and session content stay as written until that's bilingual too.",
-        "El texto de la app sigue esta elección. Los mensajes del entrenador y el contenido de las sesiones quedan como están escritos hasta que eso también sea bilingüe."
+        "App text follows this choice. Workout content stays as written until that's bilingual too.",
+        "El texto de la app sigue esta elección. El contenido de los entrenamientos queda como está escrito hasta que también sea bilingüe."
     )
 
     static let notifications = Bilingual("Notifications", "Notificaciones")
@@ -401,8 +395,6 @@ private enum Copy {
         "When a session no longer fits the day, and an alternative does.",
         "Cuando una sesión ya no encaja en el día, y una alternativa sí."
     )
-    static let coachReplies = Bilingual("Coach replies", "Respuestas del entrenador")
-    static let coachRepliesDetail = Bilingual("Async. Never a badge on the dashboard.", "Asíncrono. Nunca un contador en el panel.")
 
     static let paceZones = Bilingual("Pace zones", "Zonas de ritmo")
     static let useMyPaceZones = Bilingual("Use my pace zones", "Usar mis zonas de ritmo")

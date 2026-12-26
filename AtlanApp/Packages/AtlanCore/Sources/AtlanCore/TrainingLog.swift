@@ -22,6 +22,8 @@ public struct TrainingLog: Codable, Sendable, Equatable {
     /// Weeks that have ended, oldest first. Kept so that starting a new week
     /// never erases what the athlete did in the last one.
     public private(set) var pastWeeks: [TrainingWeek]
+    /// Nil until the athlete chooses their plan and class times.
+    public private(set) var clubChoice: ClubChoice?
 
     public init(currentWeek: TrainingWeek, pastWeeks: [TrainingWeek] = []) {
         self.version = Self.currentVersion
@@ -33,6 +35,21 @@ public struct TrainingLog: Codable, Sendable, Equatable {
     public mutating func setState(_ state: Session.State, forSession id: Session.ID) {
         guard let index = currentWeek.sessions.firstIndex(where: { $0.id == id }) else { return }
         currentWeek.sessions[index].state = state
+    }
+
+    /// Starts a week of the chosen classes from `date`. Changing the choice
+    /// later keeps every class that already has an outcome.
+    public mutating func choose(_ choice: ClubChoice, on date: Date) {
+        var week = choice.week(from: date)
+        if clubChoice == nil {
+            pastWeeks.append(currentWeek)
+        } else {
+            let recorded = currentWeek.sessions.filter { $0.state != .planned }
+            week.sessions.removeAll { new in recorded.contains { $0.date == new.date } }
+            week.sessions = (recorded + week.sessions).sorted { $0.date < $1.date }
+        }
+        clubChoice = choice
+        currentWeek = week
     }
 
     /// Moves the current week into the past once it no longer covers `date`.

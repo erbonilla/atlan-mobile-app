@@ -46,14 +46,21 @@ final class TrainingStore {
 
     /// Called whenever the app comes forward: it may have been days.
     func refresh() {
-        // Sample content until a real plan source exists.
-        if log.startNewWeekIfNeeded(on: .now, makeWeek: { TodayModel.sampleWeek() }) {
+        // Sample content until the athlete has chosen their classes.
+        let choice = log.clubChoice
+        let now = Date.now
+        if log.startNewWeekIfNeeded(on: now, makeWeek: { choice?.week(from: now) ?? TodayModel.sampleWeek() }) {
             save()
         }
     }
 
     func record(_ state: Session.State, for session: Session) {
         log.setState(state, forSession: session.id)
+        save()
+    }
+
+    func choose(_ choice: ClubChoice) {
+        log.choose(choice, on: .now)
         save()
     }
 

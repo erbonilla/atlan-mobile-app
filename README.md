@@ -127,6 +127,8 @@ Phase 1 — the surfaces are built and run on device. Not shipped.
 |---|---|
 | App icon needs brand-owner sign-off (`C-08`) | App Store / TestFlight |
 | Adaptation engine is a stub | Session Swapper going live |
+| Workouts, load and recovery figures are sample content until an athlete chooses their club classes | Real use without the club |
+| WhatsApp and class wording needs Edgar's approval, and Tuesday's exact first date is not set | Club release |
 | Training is saved on this device only — iCloud sync is Phase 2 | Multi-device use |
 | Spanish needs a native ES copy review | The bilingual claim |
 
