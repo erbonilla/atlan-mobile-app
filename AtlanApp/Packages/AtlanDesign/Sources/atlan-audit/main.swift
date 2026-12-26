@@ -66,6 +66,10 @@ let table: [(fg: String, fgHex: UInt32, bg: String, bgHex: UInt32)] = [
     ("Foam",       Hex.foam,       "Teal Dark",   Hex.tealDark),
     ("Abyss Navy", Hex.abyssNavy,  "Coral Spark", Hex.coralSpark),
     ("Coral Spark",Hex.coralSpark, "Abyss Navy",  Hex.abyssNavy),
+    ("Teal Bright",Hex.tealBright, "Abyss Navy",  Hex.abyssNavy),
+    ("Teal Bright",Hex.tealBright, "Abyss Light", Hex.abyssLight),
+    ("Foam Muted", Hex.foamMuted,  "Abyss Navy",  Hex.abyssNavy),
+    ("Foam Muted", Hex.foamMuted,  "Abyss Light", Hex.abyssLight),
     ("Link",       Hex.linkOnDark, "Abyss Navy",  Hex.abyssNavy),
     ("Link hover", Hex.linkOnDarkHover, "Abyss Navy", Hex.abyssNavy),
     ("White",      0xFFFFFF,       "Tide Teal",   Hex.tideTeal),
@@ -108,6 +112,13 @@ a.check("Foam on Abyss Light clears AAA (\(fmt(AtlanContrast.ratio(Hex.foam, Hex
         AtlanContrast.meets(.aaa, Hex.foam, Hex.abyssLight))
 a.check("Abyss Navy on Foam clears AAA (\(fmt(AtlanContrast.ratio(Hex.abyssNavy, Hex.foam))):1)",
         AtlanContrast.meets(.aaa, Hex.abyssNavy, Hex.foam))
+
+a.section("Labels and muted text — WCAG 2.2 AA")
+for (name, hex) in [("Teal Bright", Hex.tealBright), ("Foam Muted", Hex.foamMuted)] {
+    for (surface, bg) in [("Abyss Navy", Hex.abyssNavy), ("Abyss Light", Hex.abyssLight), ("Abyss Deep", Hex.abyssDeep)] {
+        a.check("\(name) on \(surface) (\(fmt(AtlanContrast.ratio(hex, bg))):1)", AtlanContrast.meets(.aa, hex, bg))
+    }
+}
 
 a.section("Wet Mode — the highest-stakes surface")
 let wet = AtlanContrast.ratio(Hex.foam, Hex.abyssDeep)

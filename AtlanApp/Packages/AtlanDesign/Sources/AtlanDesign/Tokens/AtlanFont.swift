@@ -273,7 +273,7 @@ public extension View {
         self.font(AtlanFont.eyebrow)
             .textCase(.uppercase)
             .tracking(0.96)               // +0.08em at 12pt
-            .foregroundStyle(Color.atlAccentSecondary)
+            .foregroundStyle(Color.atlAccentText)
     }
 
     /// Body: sentence case, Foam. Never Tide Teal.

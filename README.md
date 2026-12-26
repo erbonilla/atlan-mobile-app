@@ -85,7 +85,7 @@ test framework, so it drops straight into CI:
 cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
 ```
 
-30 checks. Exits non-zero on failure.
+36 checks. Exits non-zero on failure.
 
 ### Debug surfaces
 
@@ -127,7 +127,7 @@ Phase 1 — the surfaces are built and run on device. Not shipped.
 |---|---|
 | App icon needs brand-owner sign-off (`C-08`) | App Store / TestFlight |
 | Adaptation engine is a stub | Session Swapper going live |
-| No persistence — SwiftData + CloudKit is Phase 2 | Everything |
+| Training is saved on this device only — iCloud sync is Phase 2 | Multi-device use |
 | Spanish needs a native ES copy review | The bilingual claim |
 
 ---

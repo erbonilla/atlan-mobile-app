@@ -320,7 +320,7 @@ struct CoachMessageSheet: View {
                 }
             }
         }
-        .tint(Color.atlAccentSecondary)
+        .tint(Color.atlAccentText)
         .presentationDetents([.medium, .large])
         .presentationBackground(Color.atlBackground)
     }

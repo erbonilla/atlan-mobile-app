@@ -121,7 +121,7 @@ struct DebugSurfaceHost: View {
             NavigationStack {
                 SessionDetailView(session: sample, language: .english) { wetModeSession = $0 }
             }
-            .tint(Color.atlAccentSecondary)
+            .tint(Color.atlAccentText)
 
         case .wetMode:
             WetModeView(session: sample, language: .english) { summary in

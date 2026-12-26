@@ -31,10 +31,14 @@ struct PlanView: View {
         NavigationStack {
             content
                 .navigationDestination(for: Session.self) { session in
-                    SessionDetailView(session: session, language: language, onStart: onStartSession)
+                    // Looked up again, so the screen is current after a run ends.
+                    SessionDetailView(
+                        session: week.sessions.first { $0.id == session.id } ?? session,
+                        language: language, onStart: onStartSession
+                    )
                 }
         }
-        .tint(Color.atlAccentSecondary)
+        .tint(Color.atlAccentText)
     }
 
     private var content: some View {

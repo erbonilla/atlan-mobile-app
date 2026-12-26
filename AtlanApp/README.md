@@ -61,7 +61,7 @@ framework:
 cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
 ```
 
-30 checks. Exits non-zero on failure, so it drops straight into CI.
+36 checks. Exits non-zero on failure, so it drops straight into CI.
 
 To regenerate the verified contrast table for the docs:
 
@@ -181,7 +181,7 @@ no-fail-state rule has to hold inside system UI the design system cannot style.
 |---|---|---|
 | **C-08** — no app icon | App Store submission | Needs a brand-owner decision: the square wave-glyph derivative must be sanctioned in the brand kit first |
 | Adaptation engine is a stub | Session Swapper | Property tests + SME review before any UI ships against it |
-| No persistence | Everything | SwiftData + CloudKit is Phase 2 |
+| Training is saved on this device only | Multi-device use | iCloud sync is Phase 2 |
 
 ## Conventions
 

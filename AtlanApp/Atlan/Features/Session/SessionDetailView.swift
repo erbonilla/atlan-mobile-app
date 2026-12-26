@@ -31,8 +31,12 @@ struct SessionDetailView: View {
                 blocks
                 targets
 
-                AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight) {
-                    onStart(session)
+                if session.isStartable {
+                    AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight) {
+                        onStart(session)
+                    }
+                } else if let label = session.state.planLabel(language) {
+                    Text(label).atlSecondary()
                 }
             }
             .padding(.horizontal, AtlanSpace.md)

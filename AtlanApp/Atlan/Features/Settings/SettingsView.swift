@@ -309,7 +309,7 @@ struct SettingsView: View {
         Button(action: action) {
             Text(glyph)
                 .font(AtlanFont.h3)
-                .foregroundStyle(enabled ? Color.atlAccentSecondary : Color.atlTextMuted)
+                .foregroundStyle(enabled ? Color.atlAccentText : Color.atlTextMuted)
                 .frame(width: AtlanLayout.touchTargetMin, height: AtlanLayout.touchTargetMin)
                 .background(Circle().fill(Color.atlTextPrimary.opacity(0.06)))
                 .contentShape(Circle())

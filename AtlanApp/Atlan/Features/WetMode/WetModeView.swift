@@ -328,7 +328,7 @@ struct WetModeView: View {
     private var stepEyebrow: some View {
         Text(stepLabel)
             .font(AtlanFont.small)
-            .foregroundStyle(run.isResting ? Color.atlAccentSecondary : Color.atlTextSecondary)
+            .foregroundStyle(run.isResting ? Color.atlAccentText : Color.atlTextSecondary)
             .textCase(.uppercase)
             .tracking(1.2)
             .lineLimit(1)

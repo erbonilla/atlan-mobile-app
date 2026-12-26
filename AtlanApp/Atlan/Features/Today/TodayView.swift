@@ -28,19 +28,25 @@ import AtlanCore
 
 struct TodayView: View {
     let language: AtlanLanguage
+    let week: TrainingWeek
     var onStartSession: (Session) -> Void
 
-    @State private var model = TodayModel()
     @State private var whyKey: String?
+
+    private var model: TodayModel { TodayModel(week: week) }
 
     var body: some View {
         NavigationStack {
             content
                 .navigationDestination(for: Session.self) { session in
-                    SessionDetailView(session: session, language: language, onStart: onStartSession)
+                    // Looked up again, so the screen is current after a run ends.
+                    SessionDetailView(
+                        session: week.sessions.first { $0.id == session.id } ?? session,
+                        language: language, onStart: onStartSession
+                    )
                 }
         }
-        .tint(Color.atlAccentSecondary)
+        .tint(Color.atlAccentText)
     }
 
     private var content: some View {
@@ -179,26 +185,35 @@ struct SessionCard: View {
             // Tapping the body opens the detail; the Coral button starts the
             // session outright. Two intents, two targets — the athlete who
             // already knows the workout never has to read it again.
-            NavigationLink(value: session) {
-                VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                    if let distance = session.distance {
-                        Text(distance.atlanFormatted).atlMetric(44)
+            if session.discipline == .rest {
+                // Rest is a day, not a link, exactly as in Plan.
+                Text(session.title).atlSecondary()
+            } else {
+                NavigationLink(value: session) {
+                    VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+                        if let distance = session.distance {
+                            Text(distance.atlanFormatted).atlMetric(44)
+                        }
+                        HStack(spacing: 6) {
+                            Text(session.title).atlSecondary()
+                            AtlanIcon.caretRight.image(size: 12)
+                                .foregroundStyle(Color.atlTextMuted)
+                        }
                     }
-                    HStack(spacing: 6) {
-                        Text(session.title).atlSecondary()
-                        AtlanIcon.caretRight.image(size: 12)
-                            .foregroundStyle(Color.atlTextMuted)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityHint(Copy.openSessionHint(language))
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(Copy.openSessionHint(language))
 
             // The only Coral element on this screen.
-            AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
-                .padding(.top, AtlanSpace.xs)
+            if session.isStartable {
+                AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
+                    .padding(.top, AtlanSpace.xs)
+            } else if let label = session.state.planLabel(language) {
+                Text(label).atlSecondary()
+            }
         }
         .padding(AtlanSpace.md)
         .atlGlass()
@@ -319,15 +334,18 @@ private enum ArcCopy {
 
 // MARK: - Model
 
-@Observable
-final class TodayModel {
-    var week: TrainingWeek
+struct TodayModel {
+    let week: TrainingWeek
 
-    /// Sample data for the scaffold. Phase 2 replaces this with SwiftData.
-    init() {
-        week = TrainingWeek(
-            startDate: Self.day(-3),
-            sessions: Self.sampleSessions,
+    init(week: TrainingWeek = TodayModel.sampleWeek()) {
+        self.week = week
+    }
+
+    /// Sample data for the scaffold, until a real plan source replaces it.
+    static func sampleWeek() -> TrainingWeek {
+        TrainingWeek(
+            startDate: day(-3),
+            sessions: sampleSessions,
             blockIndex: 18,
             blockTotal: 24
         )
@@ -351,7 +369,7 @@ final class TodayModel {
     }
 
     var todaySession: Session? {
-        week.sessions.first { Calendar.current.isDateInToday($0.date) }
+        week.session(on: .now)
     }
 
     // MARK: Sample week
