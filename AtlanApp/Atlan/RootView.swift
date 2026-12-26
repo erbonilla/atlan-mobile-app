@@ -57,13 +57,14 @@ struct RootView: View {
         case home, plan, history, settings
         var id: Int { rawValue }
 
-        var title: String {
-            switch self {
-            case .home:     "Home"
-            case .plan:     "Plan"
-            case .history:  "History"
-            case .settings: "Settings"
+        func title(_ language: AtlanLanguage) -> String {
+            let pair: Bilingual = switch self {
+            case .home:     Bilingual("Home", "Inicio")
+            case .plan:     Bilingual("Plan", "Plan")
+            case .history:  Bilingual("History", "Historial")
+            case .settings: Bilingual("Settings", "Ajustes")
             }
+            return pair(language)
         }
 
         /// The week is Structured Discipline and the moment is Home, both
@@ -185,6 +186,6 @@ struct RootView: View {
     }
 
     private var tabItems: [AtlanTabItem<Root>] {
-        Root.allCases.map { AtlanTabItem(id: $0, title: $0.title, icon: $0.icon) }
+        Root.allCases.map { AtlanTabItem(id: $0, title: $0.title(language), icon: $0.icon) }
     }
 }
