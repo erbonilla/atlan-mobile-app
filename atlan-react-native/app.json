@@ -52,7 +52,8 @@
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#0E8A9A",
-          "defaultChannel": "session-swap"
+          "defaultChannel": "session-swap",
+          "enableRemoteNotifications": false
         }
       ]
     ],

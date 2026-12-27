@@ -15,6 +15,17 @@ npm run ios       # builds and opens the iOS simulator
 npm run android   # builds and opens an Android emulator
 ```
 
+### On a real phone
+
+- **iPhone:** connect it to a Mac, then run
+  `npx expo run:ios --device --configuration Release`. A free Apple account is enough to
+  sign the app, which then opens for 7 days before it has to be installed again. The app
+  leaves out remote notifications, because a free account can't sign for them. Class
+  reminders are set on the phone itself and don't need them.
+- **Android:** open the newest run of the React Native workflow on GitHub, download
+  `app-release.apk` and open it on the phone. Or connect the phone and run
+  `npx expo run:android --device --variant release`.
+
 `ios/` and `android/` are generated from `app.json` and are not committed. Change
 `app.json`, and never the generated projects.
 
