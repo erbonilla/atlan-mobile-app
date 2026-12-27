@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: react-native-${{ github.ref }}
-  cancel-in-progress: true
-
 defaults:
   run:
     working-directory: atlan-react-native
