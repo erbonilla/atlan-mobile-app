@@ -6,6 +6,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Maestro's own two minutes are too short for a busy Mac.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+
 platform=$1
 app=$2
 flows=$PWD/.maestro
@@ -24,7 +27,7 @@ set_text_size() { # default | largest
 
 run_flow() {
   maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml" && return
-  grep -hE 'ERROR|Exception' "$out/maestro-$1/maestro.log" | head -n 20
+  grep -A 3 '\[ERROR\]' "$out/maestro-$1/maestro.log" | tail -n 20
   maestro hierarchy > "$out/$1-at-failure.json"
   echo "On screen when $1 failed:"
   grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$out/$1-at-failure.json"
@@ -38,6 +41,8 @@ if [ "$platform" = android ]; then
   adb logcat -c
 else
   xcrun simctl install booted "$app" || exit 1
+  # The first launch after a start is slow, and Maestro gives up on it.
+  xcrun simctl launch booted com.atlanperformance.atlan.rn || exit 1
 fi
 
 failed=0
