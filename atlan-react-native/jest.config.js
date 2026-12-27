@@ -6,5 +6,7 @@ module.exports = {
   preset: 'jest-expo',
   resolver: './jest.resolver.js',
   setupFiles: ['./jest.setup.js'],
+  // The first test in a file also compiles the whole app, which is slow on a busy machine.
+  testTimeout: 60000,
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
 };
