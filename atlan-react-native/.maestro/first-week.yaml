@@ -150,3 +150,14 @@ name: First week
     timeout: 30000
 - tapOn: Plan
 - assertVisible: .*Tiburón · 2 sessions a week.*
+
+# Class reminders ask for permission when they are turned on.
+- tapOn: Settings
+- tapOn: Session reminders.*
+- tapOn:
+    text: Allow
+    optional: true
+- waitForAnimationToEnd
+- assertVisible: How Atlan behaves
+- assertNotVisible: Notifications are off for Atlan.*
+- takeScreenshot: 20-reminders

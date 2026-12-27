@@ -13,6 +13,7 @@ import {
   ValueRow,
 } from '@/components/settings-rows';
 import { Text } from '@/components/text';
+import { useLargeText } from '@/components/use-large-text';
 import { bilingual, ENDONYMS, LANGUAGES } from '@/core/localization';
 import { formatClock } from '@/core/measures';
 import { askToRemind } from '@/state/class-reminders';
@@ -213,8 +214,9 @@ export function SettingsScreen() {
 
 function LanguagePicker() {
   const { language } = usePreferences();
+  const isLargeText = useLargeText();
   return (
-    <View role="radiogroup" style={styles.languages}>
+    <View role="radiogroup" style={[styles.languages, isLargeText && styles.languagesStacked]}>
       {LANGUAGES.map((candidate) => {
         const selected = candidate === language;
         return (
@@ -224,7 +226,11 @@ function LanguagePicker() {
             aria-checked={selected}
             accessibilityLanguage={candidate}
             onPress={() => setPreferences({ language: candidate })}
-            style={[styles.language, selected && styles.languageSelected]}>
+            style={[
+              styles.language,
+              !isLargeText && styles.languageShared,
+              selected && styles.languageSelected,
+            ]}>
             <Text variant="button" style={styles.languageName}>
               {ENDONYMS[candidate]}
             </Text>
@@ -242,8 +248,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: space.xs,
   },
+  languagesStacked: { flexDirection: 'column' },
+  languageShared: { flex: 1 },
   language: {
-    flex: 1,
     minHeight: TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
