@@ -123,6 +123,12 @@ public enum AtlanFont {
     public static var small: Font   { resolved(.lato, size: 14, weight: .regular, relativeTo: .subheadline) }
     public static var caption: Font { resolved(.lato, size: 12, weight: .regular, relativeTo: .caption) }
 
+    /// Tab titles stop growing where four of them still fit. Past that size a
+    /// long press shows the title large, as in the system tab bar.
+    public static var tabTitle: Font {
+        resolved(.lato, size: 12, weight: .regular, relativeTo: .caption, maximumSize: 16)
+    }
+
     /// Metrics. Always paired with `.monospacedDigit()`.
     public static func metric(_ size: CGFloat, weight: AtlanWeight = .regular) -> Font {
         resolved(.robotoMono, size: size, weight: weight, relativeTo: .body)
@@ -143,10 +149,11 @@ public enum AtlanFont {
         _ family: AtlanFontFamily,
         size: CGFloat,
         weight: AtlanWeight,
-        relativeTo style: Font.TextStyle
+        relativeTo style: Font.TextStyle,
+        maximumSize: CGFloat? = nil
     ) -> Font {
         #if canImport(UIKit)
-        if let uiFont = brandFont(family, size: size, weight: weight, relativeTo: style) {
+        if let uiFont = brandFont(family, size: size, weight: weight, relativeTo: style, maximumSize: maximumSize) {
             return Font(uiFont)
         }
         #endif
@@ -163,7 +170,8 @@ public enum AtlanFont {
         _ family: AtlanFontFamily,
         size: CGFloat,
         weight: AtlanWeight,
-        relativeTo style: Font.TextStyle
+        relativeTo style: Font.TextStyle,
+        maximumSize: CGFloat?
     ) -> UIFont? {
         let name = family.registeredPostScriptName(for: weight)
 
@@ -184,7 +192,9 @@ public enum AtlanFont {
         guard base.familyName.localizedCaseInsensitiveContains(family.rawValue.prefix(4)) else {
             return nil
         }
-        return UIFontMetrics(forTextStyle: style.uiKit).scaledFont(for: base)
+        let metrics = UIFontMetrics(forTextStyle: style.uiKit)
+        guard let maximumSize else { return metrics.scaledFont(for: base) }
+        return metrics.scaledFont(for: base, maximumPointSize: maximumSize)
     }
     #endif
 }

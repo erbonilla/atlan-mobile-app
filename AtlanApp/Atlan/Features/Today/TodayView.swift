@@ -145,7 +145,7 @@ struct TodayView: View {
     }
 
     private var metricChips: some View {
-        HStack(alignment: .top, spacing: AtlanSpace.xs) {
+        AtlanAdaptiveRow(alignment: .top) {
             ForEach(model.metrics(for: language)) { metric in
                 MetricChip(metric: metric, language: language) { whyKey = metric.rationaleKey }
             }

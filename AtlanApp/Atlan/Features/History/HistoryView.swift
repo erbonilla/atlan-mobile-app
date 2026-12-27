@@ -61,7 +61,7 @@ struct HistoryView: View {
     // MARK: Totals
 
     private var totals: some View {
-        HStack(spacing: AtlanSpace.xs) {
+        AtlanAdaptiveRow {
             total(Copy.sessions(language), "\(past.filter { $0.state != .skipped }.count)")
             total(Copy.inTheWater(language), waterVolume)
             total(Copy.time(language), movingTime)
@@ -196,9 +196,8 @@ struct HistoryRow: View {
                 Text(session.displayTitle(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
-                    .lineLimit(1)
                     // The class time is at the end, so it must not be cut off.
-                    .minimumScaleFactor(0.75)
+                    .atlSingleLine(minimumScale: 0.75)
             }
 
             Spacer(minLength: AtlanSpace.xs)

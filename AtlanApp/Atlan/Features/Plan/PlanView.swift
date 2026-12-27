@@ -187,6 +187,8 @@ struct DayRow: View {
     let session: Session
     let language: AtlanLanguage
     let isToday: Bool
+    /// Grows with the text, so "Wed" is never cut to "W…".
+    @ScaledMetric(relativeTo: .caption) private var dayWidth = 34.0
 
     var body: some View {
         HStack(spacing: AtlanSpace.sm) {
@@ -201,7 +203,7 @@ struct DayRow: View {
                     .font(AtlanFont.metric(17))
                     .foregroundStyle(Color.atlTextPrimary)
             }
-            .frame(width: 34)
+            .frame(width: dayWidth)
 
             session.discipline.icon.image(size: 20)
                 .foregroundStyle(iconTint)
@@ -210,24 +212,12 @@ struct DayRow: View {
                 Text(session.displayTitle(language))
                     .font(AtlanFont.body)
                     .foregroundStyle(Color.atlTextPrimary)
-                    .lineLimit(1)
                     // The class time is at the end, so it must not be cut off.
-                    .minimumScaleFactor(0.75)
-                HStack(spacing: 6) {
-                    Text(session.discipline.displayName(language))
-                    if let distance = session.distance {
-                        Text("·")
-                        Text(distance.atlanFormatted)
-                    }
-                    if let label = session.state.planLabel(language) {
-                        Text("·")
-                        Text(label)
-                    }
-                }
-                .font(AtlanFont.caption)
-                .foregroundStyle(Color.atlTextMuted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                    .atlSingleLine(minimumScale: 0.75)
+                Text(details)
+                    .font(AtlanFont.caption)
+                    .foregroundStyle(Color.atlTextMuted)
+                    .atlSingleLine(minimumScale: 0.8)
             }
 
             Spacer(minLength: 0)
@@ -250,6 +240,16 @@ struct DayRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var details: String {
+        [
+            session.discipline.displayName(language),
+            session.distance?.atlanFormatted,
+            session.state.planLabel(language),
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
     }
 
     /// Completed days go Teal. A skipped day is muted, never red — the state is

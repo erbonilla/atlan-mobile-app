@@ -72,7 +72,10 @@ struct WetModeView: View {
     @State private var now: Date = .now
     @State private var showingControls = false
     @State private var confirmingExit = false
+    /// The athlete's own brightness, held while this screen overrides it.
+    @State private var savedBrightness: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     /// 0.25s is four redraws a second — enough that a countdown never looks
     /// stuck, cheap enough to leave the screen on for an hour.
@@ -147,11 +150,40 @@ struct WetModeView: View {
         #if canImport(UIKit)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            UIScreen.main.brightness = 1.0        // sun glare
+            raiseBrightness()
         }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            restoreBrightness()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:     raiseBrightness()
+            case .background: restoreBrightness()
+            default:          break
+            }
+        }
         #endif
     }
+
+    #if canImport(UIKit)
+    // MARK: Brightness
+
+    /// Full brightness against sun glare. The athlete's own level is kept so
+    /// it can be put back: iOS does not do that when the screen closes.
+    private func raiseBrightness() {
+        guard savedBrightness == nil else { return }
+        savedBrightness = UIScreen.main.brightness
+        UIScreen.main.brightness = 1.0
+    }
+
+    /// Left alone if the athlete turned it down during the session.
+    private func restoreBrightness() {
+        guard let saved = savedBrightness else { return }
+        savedBrightness = nil
+        if UIScreen.main.brightness > 0.99 { UIScreen.main.brightness = saved }
+    }
+    #endif
 
     // MARK: Clock
 
@@ -305,6 +337,8 @@ struct WetModeView: View {
             .font(AtlanFont.metric(15))
             .monospacedDigit()
             .foregroundStyle(Color.atlTextMuted)
+            .accessibilityLabel(Copy.elapsed(language))
+            .accessibilityValue(run.totalElapsed(at: now).atlanClock)
     }
 
     /// One segment per step, work and rest alike. Position in the set at a
@@ -566,6 +600,8 @@ struct WetModeView: View {
                 .padding(.top, AtlanSpace.xs)
             }
             .padding(AtlanSpace.lg)
+            .frame(maxHeight: .infinity)
+            .atlScrollsWhenTall()
             .frame(maxWidth: 420)
         }
         .transition(.opacity)
@@ -672,6 +708,7 @@ private enum Copy {
     static let paused = Bilingual("Paused", "Pausado")
     static let tapOrSwipe = Bilingual("tap or swipe", "toca o desliza")
     static let startWhenReady = Bilingual("Start when you're ready", "Empieza cuando quieras")
+    static let elapsed = Bilingual("Elapsed time", "Tiempo transcurrido")
     static let next = Bilingual("Next", "Siguiente")
     static let target = Bilingual("target", "objetivo")
     static let rest = Bilingual("Rest", "Descanso")
