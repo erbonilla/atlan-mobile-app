@@ -55,6 +55,38 @@ extension SessionBlock.Kind {
     }
 }
 
+extension Session {
+    /// Workout titles are coach-authored and stay as written. A club class is
+    /// the app's own wording, so it follows the athlete's language.
+    func displayTitle(_ language: AtlanLanguage) -> String {
+        guard let clubClass else { return title }
+        return "\(Bilingual("Swim class", "Clase de natación")(language)) · \(clubClass.timeLabel)"
+    }
+}
+
+extension ClubPlan {
+    func frequency(_ language: AtlanLanguage) -> String {
+        switch language {
+        case .english: classesPerWeek == 1 ? "1 session a week" : "\(classesPerWeek) sessions a week"
+        case .spanish: classesPerWeek == 1 ? "1 sesión por semana" : "\(classesPerWeek) sesiones por semana"
+        }
+    }
+}
+
+extension ClubWeekday {
+    func displayName(_ language: AtlanLanguage) -> String {
+        let pair: Bilingual = switch self {
+        case .monday:    Bilingual("Monday", "Lunes")
+        case .tuesday:   Bilingual("Tuesday", "Martes")
+        case .wednesday: Bilingual("Wednesday", "Miércoles")
+        case .thursday:  Bilingual("Thursday", "Jueves")
+        case .friday:    Bilingual("Friday", "Viernes")
+        case .saturday:  Bilingual("Saturday", "Sábado")
+        }
+        return pair(language)
+    }
+}
+
 extension Session.State {
     /// Nil for the states that need no label. "Planned" on every future row is
     /// noise; the absence of a label already says it.

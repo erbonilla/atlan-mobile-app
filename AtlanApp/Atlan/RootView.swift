@@ -37,7 +37,8 @@ struct RootView: View {
     @State private var root: Root = .home
     @State private var wetModeSession: Session?
     @State private var swapProposal: AdaptationProposal?
-    @State private var week = TodayModel().week
+    @State private var store = TrainingStore.shared
+    @Environment(\.scenePhase) private var scenePhase
     private let engine = StubAdaptationEngine()
 
     /// Set by the last step of onboarding. Until it is, onboarding *is* the app.
@@ -56,13 +57,14 @@ struct RootView: View {
         case home, plan, history, settings
         var id: Int { rawValue }
 
-        var title: String {
-            switch self {
-            case .home:     "Home"
-            case .plan:     "Plan"
-            case .history:  "History"
-            case .settings: "Settings"
+        func title(_ language: AtlanLanguage) -> String {
+            let pair: Bilingual = switch self {
+            case .home:     Bilingual("Home", "Inicio")
+            case .plan:     Bilingual("Plan", "Plan")
+            case .history:  Bilingual("History", "Historial")
+            case .settings: Bilingual("Settings", "Ajustes")
             }
+            return pair(language)
         }
 
         /// The week is Structured Discipline and the moment is Home, both
@@ -100,9 +102,20 @@ struct RootView: View {
             // dashboard the case study specifies, and "Today · Pool" is still
             // what its session card says. Only the bar label is Home, because
             // that is what a landing root is called in a nav bar.
-            TodayView(language: language, onStartSession: { wetModeSession = $0 }).tag(Root.home)
-            PlanView(language: language, week: week, onStartSession: { wetModeSession = $0 }).tag(Root.plan)
-            HistoryView(language: language, week: week).tag(Root.history)
+            TodayView(
+                language: language, week: store.week,
+                onStartSession: { wetModeSession = $0 },
+                onClassDone: { store.record(.completed, for: $0) }
+            ).tag(Root.home)
+            PlanView(
+                language: language, week: store.week, choice: store.log.clubChoice,
+                onStartSession: { wetModeSession = $0 },
+                onClassDone: { store.record(.completed, for: $0) },
+                onChooseClasses: { store.choose($0) }
+            ).tag(Root.plan)
+            HistoryView(
+                language: language, week: store.week, pastWeeks: store.log.recordedPastWeeks
+            ).tag(Root.history)
             SettingsView().tag(Root.settings)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -117,10 +130,15 @@ struct RootView: View {
         // Wet Mode is a surface, not a screen — it takes the whole device and
         // offers no incidental way out.
         .fullScreenCover(item: $wetModeSession) { session in
-            WetModeView(session: session, language: language) { summary in
-                record(summary, for: session)
-                wetModeSession = nil
-            }
+            WetModeView(
+                session: session,
+                language: language,
+                onFinish: { record($0, for: session) },
+                onExit: { summary in
+                    record(summary, for: session)
+                    wetModeSession = nil
+                }
+            )
         }
         // The Swapper arrives; it is not navigated to.
         .sheet(item: $swapProposal) { proposal in
@@ -128,15 +146,17 @@ struct RootView: View {
                 apply(outcome, replacing: proposal.original)
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.refresh() }
+        }
         .task {
             await SwapNotifications.shared.requestAuthorization()
             #if DEBUG
             // -atlanDebugSurface swapNotification schedules a real notification
             // so the interactive actions can be exercised on the lock screen.
             if CommandLine.arguments.contains("swapNotification"),
-               let proposal = engine.propose(
-                   for: week.sessions[0], in: week, reason: .timeConstrained
-               ) {
+               let first = store.week.sessions.first,
+               let proposal = engine.propose(for: first, in: store.week, reason: .timeConstrained) {
                 await SwapNotifications.shared.schedule(proposal, after: 5)
             }
             #endif
@@ -156,21 +176,18 @@ struct RootView: View {
     /// Silent recalc. The week rebalances; nothing is announced, nothing turns
     /// red, and no catch-up session is injected.
     private func apply(_ outcome: SwapOutcome, replacing original: Session) {
-        week = engine.rebalance(week, after: outcome, replacing: original)
+        store.replaceWeek(with: engine.rebalance(store.week, after: outcome, replacing: original))
     }
 
     /// Folds a finished run back into the week. A nil summary means the athlete
     /// closed Wet Mode without starting — there is nothing to record, and the
     /// session stays planned rather than being marked for having been looked at.
     private func record(_ summary: SessionRunSummary?, for session: Session) {
-        guard let summary,
-              let index = week.sessions.firstIndex(where: { $0.id == session.id })
-        else { return }
-
-        week.sessions[index].state = summary.resultingState
+        guard let summary else { return }
+        store.record(summary, for: session)
     }
 
     private var tabItems: [AtlanTabItem<Root>] {
-        Root.allCases.map { AtlanTabItem(id: $0, title: $0.title, icon: $0.icon) }
+        Root.allCases.map { AtlanTabItem(id: $0, title: $0.title(language), icon: $0.icon) }
     }
 }

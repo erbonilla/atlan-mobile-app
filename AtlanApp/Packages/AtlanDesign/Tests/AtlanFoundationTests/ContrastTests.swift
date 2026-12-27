@@ -103,9 +103,10 @@ struct ButtonContrast {
         #expect(AtlanContrast.meets(.aa, Hex.abyssNavy, Hex.coralSpark))
     }
 
-    @Test("Primary pressed — Abyss Navy on Coral Dark")
+    /// The pressed fill stays Coral Spark because Coral Dark would fail.
+    @Test("Primary pressed — Abyss Navy on Coral Dark would fail AA")
     func primaryPressed() {
-        #expect(AtlanContrast.meets(.aa, Hex.abyssNavy, Hex.coralDark))
+        #expect(!AtlanContrast.meets(.aa, Hex.abyssNavy, Hex.coralDark))
     }
 
     @Test("Secondary — Foam on Teal Dark")
@@ -145,6 +146,18 @@ struct TideTealRestriction {
     @Test("Tide Teal remains valid for non-text and large text")
     func validForNonText() {
         #expect(AtlanContrast.meets(.aaLarge, Hex.tideTeal, Hex.abyssNavy))
+    }
+}
+
+// MARK: - Labels and muted text
+
+@Suite("Small labels and muted text meet AA")
+struct SmallTextContrast {
+
+    @Test("On every dark surface", arguments: [Hex.abyssNavy, Hex.abyssLight, Hex.abyssDeep])
+    func onDarkSurfaces(surface: UInt32) {
+        #expect(AtlanContrast.meets(.aa, Hex.tealBright, surface))
+        #expect(AtlanContrast.meets(.aa, Hex.foamMuted, surface))
     }
 }
 

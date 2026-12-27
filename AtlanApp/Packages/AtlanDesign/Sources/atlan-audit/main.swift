@@ -66,6 +66,10 @@ let table: [(fg: String, fgHex: UInt32, bg: String, bgHex: UInt32)] = [
     ("Foam",       Hex.foam,       "Teal Dark",   Hex.tealDark),
     ("Abyss Navy", Hex.abyssNavy,  "Coral Spark", Hex.coralSpark),
     ("Coral Spark",Hex.coralSpark, "Abyss Navy",  Hex.abyssNavy),
+    ("Teal Bright",Hex.tealBright, "Abyss Navy",  Hex.abyssNavy),
+    ("Teal Bright",Hex.tealBright, "Abyss Light", Hex.abyssLight),
+    ("Foam Muted", Hex.foamMuted,  "Abyss Navy",  Hex.abyssNavy),
+    ("Foam Muted", Hex.foamMuted,  "Abyss Light", Hex.abyssLight),
     ("Link",       Hex.linkOnDark, "Abyss Navy",  Hex.abyssNavy),
     ("Link hover", Hex.linkOnDarkHover, "Abyss Navy", Hex.abyssNavy),
     ("White",      0xFFFFFF,       "Tide Teal",   Hex.tideTeal),
@@ -109,6 +113,13 @@ a.check("Foam on Abyss Light clears AAA (\(fmt(AtlanContrast.ratio(Hex.foam, Hex
 a.check("Abyss Navy on Foam clears AAA (\(fmt(AtlanContrast.ratio(Hex.abyssNavy, Hex.foam))):1)",
         AtlanContrast.meets(.aaa, Hex.abyssNavy, Hex.foam))
 
+a.section("Labels and muted text — WCAG 2.2 AA")
+for (name, hex) in [("Teal Bright", Hex.tealBright), ("Foam Muted", Hex.foamMuted)] {
+    for (surface, bg) in [("Abyss Navy", Hex.abyssNavy), ("Abyss Light", Hex.abyssLight), ("Abyss Deep", Hex.abyssDeep)] {
+        a.check("\(name) on \(surface) (\(fmt(AtlanContrast.ratio(hex, bg))):1)", AtlanContrast.meets(.aa, hex, bg))
+    }
+}
+
 a.section("Wet Mode — the highest-stakes surface")
 let wet = AtlanContrast.ratio(Hex.foam, Hex.abyssDeep)
 a.check("Foam on Abyss Deep is at least 16:1 (\(fmt(wet)):1)", wet >= 16.0)
@@ -116,6 +127,17 @@ a.check("C-03 — the 16:1 claim does NOT hold against Abyss Navy",
         AtlanContrast.ratio(Hex.foam, Hex.abyssNavy) < 16.0)
 a.check("Abyss Deep is deeper than the standard canvas",
         wet > AtlanContrast.ratio(Hex.foam, Hex.abyssNavy))
+
+// The Complete zone is a 16% Coral wash over Abyss Deep.
+let wash = 0.16
+let (top, base) = (AtlanBrandHex.components(Hex.coralSpark), AtlanBrandHex.components(Hex.abyssDeep))
+let completeZone = (
+    r: top.r * wash + base.r * (1 - wash),
+    g: top.g * wash + base.g * (1 - wash),
+    b: top.b * wash + base.b * (1 - wash)
+)
+let hint = AtlanContrast.ratio(AtlanBrandHex.components(Hex.foamMuted), completeZone)
+a.check("Tap or swipe hint on the Complete zone (\(fmt(hint)):1)", hint >= AtlanContrast.Level.aa.rawValue)
 
 a.section("Buttons — C-01")
 a.check("Primary: Abyss Navy on Coral (\(fmt(AtlanContrast.ratio(Hex.abyssNavy, Hex.coralSpark))):1)",

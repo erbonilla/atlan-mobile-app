@@ -29,6 +29,12 @@ public enum AtlanBrandHex {
     public static let tealDark:   UInt32 = 0x0A6B78
     public static let abyssLight: UInt32 = 0x0F3A50   // --bg-2
 
+    // Text roles, matching the Atlan Performance website.
+    /// Teal for text on dark surfaces. Tide Teal itself is 3.63:1 there.
+    public static let tealBright: UInt32 = 0x3BAFC0
+    /// Muted text. Solid, so its contrast can be tested on every surface.
+    public static let foamMuted:  UInt32 = 0x9BB5BA
+
     /// Wet Mode canvas. Foam on this is 16.25:1 — the product's headline
     /// accessibility figure. High-glare surfaces only; not a general background.
     /// Absent from the source `colors_and_type.css` — see C-07.

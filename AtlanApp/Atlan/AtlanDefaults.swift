@@ -21,11 +21,10 @@ enum AtlanDefaults {
     static let language = "atlan.language"
 
     // Notifications. Each is a separate switch because they are separate
-    // intrusions: a reminder is scheduled, a swap proposal is a reaction to
-    // disruption, and a coach reply is another human waiting.
+    // intrusions: a reminder is scheduled, and a swap proposal is a reaction to
+    // disruption.
     static let notifyReminders = "atlan.notify.reminders"
     static let notifySwaps     = "atlan.notify.swaps"
-    static let notifyCoach     = "atlan.notify.coach"
 
     /// Opt-in, default off, and off means off. The case study's position is that
     /// depth is offered rather than extracted.

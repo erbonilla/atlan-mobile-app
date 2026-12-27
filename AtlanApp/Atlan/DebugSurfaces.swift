@@ -121,7 +121,7 @@ struct DebugSurfaceHost: View {
             NavigationStack {
                 SessionDetailView(session: sample, language: .english) { wetModeSession = $0 }
             }
-            .tint(Color.atlAccentSecondary)
+            .tint(Color.atlAccentText)
 
         case .wetMode:
             WetModeView(session: sample, language: .english) { summary in
@@ -179,7 +179,7 @@ struct DebugSurfaceHost: View {
         // The three non-Today roots, opened without the tab bar in the way, so
         // each can be reviewed at full height on its own.
         case .plan:
-            PlanView(language: .english, week: model.week) { wetModeSession = $0 }
+            PlanView(language: .english, week: model.week, choice: nil) { wetModeSession = $0 }
 
         case .history:
             HistoryView(language: .english, week: model.week)

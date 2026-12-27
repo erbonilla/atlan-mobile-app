@@ -32,6 +32,8 @@ public enum AtlanPalette {
     public static let coralDark  = Color(atlanHex: AtlanBrandHex.coralDark)
     public static let tealDark   = Color(atlanHex: AtlanBrandHex.tealDark)
     public static let abyssLight = Color(atlanHex: AtlanBrandHex.abyssLight)  // --bg-2, raised surfaces
+    public static let tealBright = Color(atlanHex: AtlanBrandHex.tealBright)  // teal as text on dark
+    public static let foamMuted  = Color(atlanHex: AtlanBrandHex.foamMuted)
 
     /// Wet Mode canvas. Foam on this is 16.25:1 — the product's headline
     /// accessibility figure. Scoped to high-glare surfaces only; this is
@@ -59,14 +61,16 @@ public extension ShapeStyle where Self == Color {
     /// Wet Mode only.
     static var atlSurfaceDeep: Color { AtlanPalette.abyssDeep }
 
-    // Text — Foam only. Tide Teal fails AA as text on every brand surface.
+    // Text. Tide Teal fails AA as text on every brand surface.
     static var atlTextPrimary:   Color { AtlanPalette.foam }
     static var atlTextSecondary: Color { AtlanPalette.foam.opacity(0.72) }
-    static var atlTextMuted:     Color { AtlanPalette.foam.opacity(0.50) }
+    static var atlTextMuted:     Color { AtlanPalette.foamMuted }
 
     // Accents
     static var atlAccent:          Color { AtlanPalette.coralSpark }
+    /// Borders, fills, icons, and chart lines. For text use `atlAccentText`.
     static var atlAccentSecondary: Color { AtlanPalette.tideTeal }
+    static var atlAccentText:      Color { AtlanPalette.tealBright }
 
     /// Foreground for content sitting ON a Coral fill.
     /// Abyss Navy = 5.23:1 ✅. White (the original spec) = 2.85:1 ❌ — see C-01.
@@ -130,7 +134,7 @@ public struct AtlanFill: Sendable, Equatable {
     /// enabled one. Foam-muted on Abyss Light clears AA comfortably.
     public static let disabled = AtlanFill(
         background: AtlanPalette.abyssLight,
-        foreground: AtlanPalette.foam.opacity(0.45),
+        foreground: AtlanPalette.foamMuted,
         pressedBackground: AtlanPalette.abyssLight
     )
 

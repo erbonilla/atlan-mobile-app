@@ -28,19 +28,26 @@ import AtlanCore
 
 struct TodayView: View {
     let language: AtlanLanguage
+    let week: TrainingWeek
     var onStartSession: (Session) -> Void
+    var onClassDone: (Session) -> Void = { _ in }
 
-    @State private var model = TodayModel()
     @State private var whyKey: String?
+
+    private var model: TodayModel { TodayModel(week: week) }
 
     var body: some View {
         NavigationStack {
             content
                 .navigationDestination(for: Session.self) { session in
-                    SessionDetailView(session: session, language: language, onStart: onStartSession)
+                    // Looked up again, so the screen is current after a run ends.
+                    SessionDetailView(
+                        session: week.sessions.first { $0.id == session.id } ?? session,
+                        language: language, onStart: onStartSession, onClassDone: onClassDone
+                    )
                 }
         }
-        .tint(Color.atlAccentSecondary)
+        .tint(Color.atlAccentText)
     }
 
     private var content: some View {
@@ -53,12 +60,19 @@ struct TodayView: View {
                         session: session,
                         language: language,
                         onStart: { onStartSession(session) },
+                        onClassDone: onClassDone,
                         onWhy: { whyKey = session.rationaleKey }
                     )
                 }
 
-                weeklyArc
-                metricChips
+                if model.week.hasBlock {
+                    weeklyArc
+                    metricChips
+                } else {
+                    // The arc and chips are still sample figures. They are not
+                    // shown beside the athlete's real classes.
+                    nextClass
+                }
             }
             .padding(.horizontal, AtlanSpace.md)
             .padding(.bottom, AtlanSpace.xxl)
@@ -96,6 +110,22 @@ struct TodayView: View {
         .padding(.top, AtlanSpace.sm)
     }
 
+    @ViewBuilder
+    private var nextClass: some View {
+        if let next = model.week.nextSession(after: .now) {
+            SessionCard(
+                session: next,
+                prefix: next.date.formatted(.dateTime.weekday(.wide).locale(language.locale)),
+                language: language,
+                onStart: { onStartSession(next) },
+                onClassDone: onClassDone,
+                onWhy: { whyKey = next.rationaleKey }
+            )
+        } else if model.todaySession == nil {
+            Text(Copy.noMoreClasses(language)).atlSecondary()
+        }
+    }
+
     /// The one surviving chart. Load state is reported as meaning, not inputs.
     private var weeklyArc: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
@@ -125,6 +155,10 @@ struct TodayView: View {
 
 private enum Copy {
     static let weeklyArc = Bilingual("Weekly arc", "Arco semanal")
+    static let noMoreClasses = Bilingual(
+        "No more classes this week. Your next week starts on its own.",
+        "No hay más clases esta semana. La próxima empieza sola."
+    )
     static let todayPrefix = Bilingual("Today", "Hoy")
     static let startSession = Bilingual("Start session", "Empezar sesión")
     static let openSessionHint = Bilingual("Opens the full session", "Abre la sesión completa")
@@ -164,14 +198,17 @@ private enum WhyCopy {
 
 struct SessionCard: View {
     let session: Session
+    /// Names the day when it is not today.
+    var prefix: String?
     let language: AtlanLanguage
     var onStart: () -> Void
+    var onClassDone: (Session) -> Void = { _ in }
     var onWhy: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.sm) {
             HStack {
-                Text("\(Copy.todayPrefix(language)) · \(session.discipline.displayName(language))").atlEyebrow()
+                Text("\(prefix ?? Copy.todayPrefix(language)) · \(session.discipline.displayName(language))").atlEyebrow()
                 Spacer()
                 if session.rationaleKey != nil { WhyAffordance(language: language, action: onWhy) }
             }
@@ -179,26 +216,40 @@ struct SessionCard: View {
             // Tapping the body opens the detail; the Coral button starts the
             // session outright. Two intents, two targets — the athlete who
             // already knows the workout never has to read it again.
-            NavigationLink(value: session) {
-                VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                    if let distance = session.distance {
-                        Text(distance.atlanFormatted).atlMetric(44)
+            if session.discipline == .rest {
+                // Rest is a day, not a link, exactly as in Plan.
+                Text(session.title).atlSecondary()
+            } else {
+                NavigationLink(value: session) {
+                    VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+                        if let distance = session.distance {
+                            Text(distance.atlanFormatted).atlMetric(44)
+                        }
+                        HStack(spacing: 6) {
+                            Text(session.displayTitle(language)).atlSecondary()
+                            AtlanIcon.caretRight.image(size: 12)
+                                .foregroundStyle(Color.atlTextMuted)
+                        }
                     }
-                    HStack(spacing: 6) {
-                        Text(session.title).atlSecondary()
-                        AtlanIcon.caretRight.image(size: 12)
-                            .foregroundStyle(Color.atlTextMuted)
-                    }
+                    // A class has no distance, so its one line of text would
+                    // otherwise be the whole target.
+                    .frame(maxWidth: .infinity, minHeight: AtlanLayout.touchTargetMin, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityHint(Copy.openSessionHint(language))
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(Copy.openSessionHint(language))
 
             // The only Coral element on this screen.
-            AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
-                .padding(.top, AtlanSpace.xs)
+            if session.clubClass != nil, session.isStartable {
+                ClassDoneButton(session: session, language: language, onDone: onClassDone)
+                    .padding(.top, AtlanSpace.xs)
+            } else if session.isStartable {
+                AtlanButton(Copy.startSession(language), style: .primary, icon: .caretRight, action: onStart)
+                    .padding(.top, AtlanSpace.xs)
+            } else if let label = session.state.planLabel(language) {
+                Text(label).atlSecondary()
+            }
         }
         .padding(AtlanSpace.md)
         .atlGlass()
@@ -214,12 +265,13 @@ struct MetricChip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+            // An eyebrow without the capitals and tracking: "CONSISTENCY" does
+            // not fit a third of the screen, even scaled down. Sentence case is
+            // also the website's rule for labels.
             Text(metric.id.label(language))
-                .atlEyebrow()
+                .font(AtlanFont.eyebrow)
+                .foregroundStyle(Color.atlAccentText)
                 .lineLimit(1)
-                // "CONSISTENCY" is 11 uppercase glyphs in ~77pt of chip.
-                // Scaling beats truncating: the label is the chip's least
-                // important element — the state word carries the meaning.
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 20)
             Text(metric.state)
@@ -319,15 +371,18 @@ private enum ArcCopy {
 
 // MARK: - Model
 
-@Observable
-final class TodayModel {
-    var week: TrainingWeek
+struct TodayModel {
+    let week: TrainingWeek
 
-    /// Sample data for the scaffold. Phase 2 replaces this with SwiftData.
-    init() {
-        week = TrainingWeek(
-            startDate: Self.day(-3),
-            sessions: Self.sampleSessions,
+    init(week: TrainingWeek = TodayModel.sampleWeek()) {
+        self.week = week
+    }
+
+    /// Sample data for the scaffold, until a real plan source replaces it.
+    static func sampleWeek() -> TrainingWeek {
+        TrainingWeek(
+            startDate: day(-3),
+            sessions: sampleSessions,
             blockIndex: 18,
             blockTotal: 24
         )
@@ -351,7 +406,7 @@ final class TodayModel {
     }
 
     var todaySession: Session? {
-        week.sessions.first { Calendar.current.isDateInToday($0.date) }
+        week.session(on: .now)
     }
 
     // MARK: Sample week

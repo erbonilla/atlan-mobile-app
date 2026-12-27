@@ -130,30 +130,46 @@ enum OnboardingCopy {
     )
     static let tunedCTA = Bilingual("See your first session", "Ver tu primera sesión")
 
-    static let settings: [(label: Bilingual, state: Bilingual, detail: Bilingual)] = [
-        (
-            Bilingual("Adaptive scheduling", "Programación adaptativa"),
-            Bilingual("On", "Activada"),
-            Bilingual(
-                "I'll absorb disruption before it becomes a missed session.",
-                "Voy a absorber los imprevistos antes de que se conviertan en una sesión perdida."
-            )
-        ),
-        (
-            Bilingual("Depth on demand", "Detalle cuando lo pidas"),
-            Bilingual("On", "Activado"),
-            Bilingual(
-                "The \u{201C}why\u{201D} lives one tap from the term, with sources.",
-                "El \u{201C}porqué\u{201D} está a un toque del término, con fuentes."
-            )
-        ),
-        (
-            Bilingual("Notifications", "Avisos"),
-            Bilingual("Minimal", "Mínimos"),
-            Bilingual(
-                "Mornings and Sunday evenings only.",
-                "Solo por las mañanas y los domingos por la tarde."
-            )
-        ),
-    ]
+    struct Setting {
+        let label: Bilingual
+        let state: Bilingual
+        let detail: Bilingual
+    }
+
+    /// `notificationAnswer` is the option picked in the last question.
+    static func settings(notificationAnswer: Int?) -> [Setting] {
+        [
+            Setting(
+                label: Bilingual("Adaptive scheduling", "Programación adaptativa"),
+                state: Bilingual("On", "Activada"),
+                detail: Bilingual(
+                    "I'll absorb disruption before it becomes a missed session.",
+                    "Voy a absorber los imprevistos antes de que se conviertan en una sesión perdida."
+                )
+            ),
+            Setting(
+                label: Bilingual("Depth on demand", "Detalle cuando lo pidas"),
+                state: Bilingual("On", "Activado"),
+                detail: Bilingual(
+                    "The \u{201C}why\u{201D} lives one tap from the term, with sources.",
+                    "El \u{201C}porqué\u{201D} está a un toque del término, con fuentes."
+                )
+            ),
+            notifications(answer: notificationAnswer),
+        ]
+    }
+
+    static let notificationQuestion = questions[3]
+
+    private static func notifications(answer: Int?) -> Setting {
+        let options = notificationQuestion.options
+        let picked = answer.flatMap { options.indices.contains($0) ? $0 : nil } ?? 0
+        return Setting(
+            label: Bilingual("Notifications", "Avisos"),
+            state: picked == 2
+                ? Bilingual("Every session", "Cada sesión")
+                : Bilingual("Minimal", "Mínimos"),
+            detail: options[picked]
+        )
+    }
 }

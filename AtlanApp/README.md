@@ -23,8 +23,9 @@ AtlanApp/
 │   └── Features/
 │       ├── Today/           ✅ implemented — greeting + the 6-element budget
 │       ├── Plan/            ✅ implemented — week arc + day rows, no grid
-│       ├── History/         ✅ implemented — coach inbox + completed sessions
+│       ├── History/         ✅ implemented — the coach + completed sessions
 │       ├── Settings/        ✅ implemented — language, notifications, calibration
+│       ├── Club/            ✅ implemented — plan and class times, class details
 │       ├── WetMode/         ✅ implemented — the running session: countdown-first,
 │       │                    auto-advance into rest, ±15s, skip, step-back, 16:1
 │       ├── WhySheet/        ✅ implemented — mechanism → prescription → citation
@@ -37,7 +38,7 @@ AtlanApp/
     │   │                    voice ratios. No UI framework — builds anywhere.
     │   ├── AtlanDesign      SwiftUI layer: colors, type, glass, components
     │   └── atlan-audit      Dependency-free verification executable
-    ├── AtlanCore/           Domain models · plan expansion · pace zones ·
+    ├── AtlanCore/           Domain models · club timetable · plan expansion · pace zones ·
     │                        session run state machine · adaptation engine (stubbed)
     └── AtlanContent/        "Why" entries; Citation is non-optional by design
 ```
@@ -61,7 +62,7 @@ framework:
 cd AtlanApp/Packages/AtlanDesign && swift run atlan-audit
 ```
 
-30 checks. Exits non-zero on failure, so it drops straight into CI.
+37 checks. Exits non-zero on failure, so it drops straight into CI.
 
 To regenerate the verified contrast table for the docs:
 
@@ -181,7 +182,7 @@ no-fail-state rule has to hold inside system UI the design system cannot style.
 |---|---|---|
 | **C-08** — no app icon | App Store submission | Needs a brand-owner decision: the square wave-glyph derivative must be sanctioned in the brand kit first |
 | Adaptation engine is a stub | Session Swapper | Property tests + SME review before any UI ships against it |
-| No persistence | Everything | SwiftData + CloudKit is Phase 2 |
+| Training is saved on this device only | Multi-device use | iCloud sync is Phase 2 |
 
 ## Conventions
 
