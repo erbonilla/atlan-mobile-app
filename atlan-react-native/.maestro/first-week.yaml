@@ -40,8 +40,8 @@ name: First week
 - waitForAnimationToEnd
 - tapOn: Use my pace zones.*
 - scrollUntilVisible:
-    element: Decrease, Swim threshold
-- tapOn: Decrease, Swim threshold
+    element: Decrease, Swim threshold.*
+- tapOn: Decrease, Swim threshold.*
 - assertVisible: .*1:34 /100 m.*
 - takeScreenshot: 06-pace-zones
 

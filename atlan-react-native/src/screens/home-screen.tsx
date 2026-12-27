@@ -168,8 +168,9 @@ const styles = StyleSheet.create({
   arcHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // The touch target is wider than its circle. This lines the circle up with the edge.
   arcWhy: { marginVertical: -space.sm, marginRight: -13 },
-  metric: { flex: 1, gap: space.xs },
+  // Starts below the button's circle, so that the longest name keeps the size of the others.
+  metric: { flex: 1, gap: space.xs, paddingTop: 36, paddingHorizontal: 10 },
   metricWhy: { position: 'absolute', top: -6, right: -6, zIndex: 1 },
-  metricLabel: { textTransform: 'none', letterSpacing: 0, paddingRight: 20 },
+  metricLabel: { textTransform: 'none', letterSpacing: 0 },
   metricState: { fontFamily: fonts.bodyBold, color: colors.text },
 });
