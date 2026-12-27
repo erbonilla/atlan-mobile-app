@@ -23,7 +23,9 @@ set_text_size() { # default | largest
 }
 
 run_flow() {
-  maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml"
+  maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml" && return
+  maestro hierarchy > "$out/$1-at-failure.json"
+  return 1
 }
 
 if [ "$platform" = android ]; then

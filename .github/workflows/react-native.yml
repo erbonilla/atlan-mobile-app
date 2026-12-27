@@ -83,6 +83,9 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: atlan-react-native/scripts/device-check.sh android "$GITHUB_WORKSPACE/atlan-react-native/android/app/build/outputs/apk/release/app-release.apk"
+      - name: Print screenshots
+        if: always()
+        run: node scripts/print-screenshots.js
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -125,6 +128,9 @@ jobs:
           xcrun simctl boot 'iPhone 17'
           xcrun simctl bootstatus 'iPhone 17' -b
           scripts/device-check.sh ios "$PWD/build/Build/Products/Release-iphonesimulator/Atlan.app"
+      - name: Print screenshots
+        if: always()
+        run: node scripts/print-screenshots.js
       - uses: actions/upload-artifact@v7
         if: always()
         with:

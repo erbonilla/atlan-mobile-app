@@ -36,6 +36,8 @@ name: First week
 - scrollUntilVisible:
     element: Use my pace zones.*
     centerElement: true
+# A tap on a list that still moves only stops it.
+- waitForAnimationToEnd
 - tapOn: Use my pace zones.*
 - scrollUntilVisible:
     element: Decrease, Swim threshold

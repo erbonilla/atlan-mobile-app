@@ -45,6 +45,8 @@ name: Largest text
 - tapOn: Start
 - assertVisible: Complete
 - takeScreenshot: large-04-wet-work
+# The warm-up, and then the first effort, which a rest follows.
+- tapOn: Complete
 - tapOn: Complete
 - assertVisible: Skip rest
 - takeScreenshot: large-05-wet-rest
