@@ -66,6 +66,10 @@ struct SessionDetailView: View {
             HStack(alignment: .firstTextBaseline, spacing: AtlanSpace.xs) {
                 if let distance = session.distance {
                     Text(distance.atlanFormatted).atlMetric(40)
+                        // "1000 m" is one figure and must not break across lines.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .layoutPriority(1)
                 }
                 Text(session.distance == nil ? durationLabel : "· \(durationLabel)")
                     .font(AtlanFont.small)

@@ -213,15 +213,15 @@ private struct CalibrationStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                Text(OnboardingCopy.calibrationTitle(language)).atlHeading(AtlanFont.h2)
-                Text(OnboardingCopy.calibrationSubtitle(language)).atlSecondary()
-            }
-            .padding(.horizontal, AtlanSpace.md)
-            .padding(.top, AtlanSpace.md)
-
+            // The title scrolls with the questions: at large text sizes it
+            // would otherwise be cut off and leave them no room.
             ScrollView {
                 VStack(alignment: .leading, spacing: AtlanSpace.lg) {
+                    VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+                        Text(OnboardingCopy.calibrationTitle(language)).atlHeading(AtlanFont.h2)
+                        Text(OnboardingCopy.calibrationSubtitle(language)).atlSecondary()
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                     ForEach(OnboardingCopy.questions) { question in
                         question_(question)
                     }

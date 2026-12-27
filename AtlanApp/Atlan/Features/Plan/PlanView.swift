@@ -214,21 +214,10 @@ struct DayRow: View {
                     .foregroundStyle(Color.atlTextPrimary)
                     // The class time is at the end, so it must not be cut off.
                     .atlSingleLine(minimumScale: 0.75)
-                HStack(spacing: 6) {
-                    Text(session.discipline.displayName(language))
-                    if let distance = session.distance {
-                        Text("·")
-                        Text(distance.atlanFormatted)
-                    }
-                    if let label = session.state.planLabel(language) {
-                        Text("·")
-                        Text(label)
-                    }
-                }
-                .font(AtlanFont.caption)
-                .foregroundStyle(Color.atlTextMuted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                Text(details)
+                    .font(AtlanFont.caption)
+                    .foregroundStyle(Color.atlTextMuted)
+                    .atlSingleLine(minimumScale: 0.8)
             }
 
             Spacer(minLength: 0)
@@ -251,6 +240,16 @@ struct DayRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var details: String {
+        [
+            session.discipline.displayName(language),
+            session.distance?.atlanFormatted,
+            session.state.planLabel(language),
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
     }
 
     /// Completed days go Teal. A skipped day is muted, never red — the state is

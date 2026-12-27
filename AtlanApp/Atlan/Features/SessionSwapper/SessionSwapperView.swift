@@ -59,7 +59,7 @@ struct SessionSwapperView: View {
         .padding(AtlanSpace.md)
         .atlScrollsWhenTall()
         .background(Color.atlBackground.ignoresSafeArea())
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(560)])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(632)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.atlBackground)
         .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0, language: language) }
@@ -163,7 +163,13 @@ struct SlideToCommit: View {
                     .textCase(.uppercase)
                     .tracking(0.8)
                     .foregroundStyle(Color.atlTextSecondary)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    // Starts after the knob, which would cover long text.
+                    .padding(.leading, knob + 8)
+                    .padding(.trailing, AtlanSpace.sm)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .opacity(1 - Double(offset / travel))
 
                 // Coral: this is the productive gesture, so it earns the accent.
