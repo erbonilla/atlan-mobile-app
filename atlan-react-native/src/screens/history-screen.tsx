@@ -96,7 +96,7 @@ function Totals({ sessions }: { sessions: Session[] }) {
 function Total({ label, value }: { label: string; value: string }) {
   return (
     <Card subtle accessible style={styles.total}>
-      <Text variant="eyebrow" shrinkTo={0.7}>
+      <Text variant="eyebrow" shrinkTo={0.7} style={styles.totalLabel}>
         {label}
       </Text>
       <Text variant="metric" size={20} shrinkTo={0.7}>
@@ -109,5 +109,7 @@ function Total({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   week: { gap: space.xs },
   empty: { padding: space.md },
-  total: { flex: 1, gap: space.xs },
+  // Tight enough that the longest name keeps the size of the others.
+  total: { flex: 1, gap: space.xs, paddingHorizontal: 10 },
+  totalLabel: { letterSpacing: -0.2 },
 });
