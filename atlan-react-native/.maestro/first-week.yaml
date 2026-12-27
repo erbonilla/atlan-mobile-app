@@ -48,6 +48,12 @@ name: First week
 - assertVisible: .*1:34 /100 m.*
 - takeScreenshot: 06-pace-zones
 
+# Tapping the current tab returns to the top.
+- scrollUntilVisible:
+    element: Version.*
+- tapOn: Settings
+- assertVisible: How Atlan behaves
+
 # The session, and the reason for it.
 - tapOn: Home
 - takeScreenshot: 07-home

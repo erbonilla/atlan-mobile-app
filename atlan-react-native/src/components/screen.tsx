@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useScrollToTop } from 'expo-router';
+import { useRef, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, space } from '@/theme';
+import { colors, COLUMN, space } from '@/theme';
 import { Text } from './text';
 
 type ScreenProps = {
@@ -12,12 +13,15 @@ type ScreenProps = {
   testID?: string;
 };
 
-/** A scrolling page with the app's margins. */
+/** A scrolling page with the app's margins. Tapping its own tab returns it to the top. */
 export function Screen({ children, clearsStatusBar = true, testID }: ScreenProps) {
   const { top } = useSafeAreaInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToTop(scroll);
+
   return (
     <View style={[styles.fill, clearsStatusBar && { paddingTop: top }]}>
-      <ScrollView testID={testID} contentContainerStyle={styles.page}>
+      <ScrollView ref={scroll} testID={testID} contentContainerStyle={styles.page}>
         {children}
       </ScrollView>
     </View>
@@ -56,11 +60,12 @@ export function FillingScroll({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
   page: {
+    ...COLUMN,
     gap: space.lg,
     paddingTop: space.sm,
     paddingHorizontal: space.md,
     paddingBottom: space.xxl,
   },
   title: { gap: space.xs },
-  filling: { flexGrow: 1, gap: space.md, padding: space.md },
+  filling: { ...COLUMN, flexGrow: 1, gap: space.md, padding: space.md },
 });

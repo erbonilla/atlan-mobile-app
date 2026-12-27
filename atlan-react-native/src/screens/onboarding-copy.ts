@@ -16,8 +16,8 @@ export const COPY = {
     'Hecho para quienes entrenan entre todo lo demás.'
   ),
   welcomeBody: bilingual(
-    'Atlan adapts the plan around your week — not the other way around. Before we start, a few short questions to tune the app to how you actually train.',
-    'Atlan adapta el plan a tu semana — no al revés. Antes de empezar, unas preguntas cortas para afinarla a tu manera de entrenar.'
+    'Atlan adapts the plan around your week, not the other way around. Before we start, a few short questions to tune the app to how you actually train.',
+    'Atlan adapta el plan a tu semana, no al revés. Antes de empezar, unas preguntas cortas para afinarla a tu manera de entrenar.'
   ),
   begin: bilingual('Begin', 'Comenzar'),
 

@@ -1,0 +1,77 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-27",
+  "designScore": "B",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A",
+    "screenAnatomy": "A",
+    "typography": "A",
+    "colorAndTheming": "A",
+    "surfacesAndGrouping": "A",
+    "states": "A",
+    "interactionAndMotion": "A",
+    "formsAndInput": "B",
+    "performance": "A",
+    "copyAndContent": "A"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "high",
+      "category": "formsAndInput",
+      "tell": 41,
+      "summary": "The switches for reminders, Session Swapper and data sharing change nothing",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Tapping the current tab did not return its page to the top",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "The iOS back button could be read aloud as the route's file name",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "medium",
+      "category": "screenAnatomy",
+      "summary": "Content stretched across the full width of tablets and open foldables",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "copyAndContent",
+      "tell": 33,
+      "summary": "Em-dashes in the welcome text and four explanations",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "polish",
+      "category": "copyAndContent",
+      "summary": "The club's phone number could not be selected to copy",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "polish",
+      "category": "screenAnatomy",
+      "summary": "On a short phone, a session's Start button is below the fold",
+      "status": "open"
+    }
+  ],
+  "unverified": [
+    "A real iPhone or Android phone",
+    "VoiceOver and TalkBack from start to finish",
+    "Full brightness, haptics and touch with wet hands in Wet Mode"
+  ]
+}

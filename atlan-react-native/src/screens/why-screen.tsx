@@ -7,7 +7,7 @@ import { Text } from '@/components/text';
 import { bilingual } from '@/core/localization';
 import { findWhyEntry, formatCitation, type WhyEntry } from '@/core/why-content';
 import { useLanguage } from '@/state/preferences';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, COLUMN, fonts, radius, space } from '@/theme';
 
 const COPY = {
   close: bilingual('Close', 'Cerrar'),
@@ -95,7 +95,7 @@ function Missing({ rationaleKey }: { rationaleKey: string }) {
 
 const styles = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: colors.background },
-  page: { gap: space.md, padding: space.md },
+  page: { ...COLUMN, gap: space.md, padding: space.md },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

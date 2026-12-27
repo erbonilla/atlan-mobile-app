@@ -41,14 +41,14 @@ const ENTRIES: Partial<Record<string, WhyEntry>> = {
     eyebrow: 'Depth · Threshold',
     title: 'Why threshold',
     mechanism:
-      'Threshold intervals develop lactate clearance — the rate at which your body processes accumulating lactate during sustained efforts. Repeating this stimulus at the boundary between sustainable and unsustainable pace raises the work rate you can hold for an extended duration.',
+      'Threshold intervals develop lactate clearance: the rate at which your body processes accumulating lactate during sustained efforts. Repeating this stimulus at the boundary between sustainable and unsustainable pace raises the work rate you can hold for an extended duration.',
     bullets: [
       'Increased mitochondrial density in slow-twitch fibers',
       'Elevated capillarization around working muscle',
       'Improved enzymatic activity for aerobic energy production',
     ],
     prescription:
-      'These adaptations distinguish trained endurance athletes from untrained populations. The standard prescription is 4–6 repetitions of 5–15 minutes at threshold pace, with short recoveries — the partial recovery is the point.',
+      'These adaptations distinguish trained endurance athletes from untrained populations. The standard prescription is 4–6 repetitions of 5–15 minutes at threshold pace, with short recoveries. The partial recovery is the point.',
     citation: {
       kind: 'book',
       authors: 'Maglischo, E. W.',
@@ -64,14 +64,14 @@ const ENTRIES: Partial<Record<string, WhyEntry>> = {
     eyebrow: 'Depth · Consistency',
     title: 'Why consistency, not streaks',
     mechanism:
-      'Consistency here counts weeks in which you completed most of what was planned — it does not count unbroken days. A streak makes a single missed session catastrophic, which is precisely the framing that ends adherence rather than sustaining it.',
+      'Consistency here counts weeks in which you completed most of what was planned. It does not count unbroken days. A streak makes a single missed session catastrophic, which is precisely the framing that ends adherence rather than sustaining it.',
     bullets: [
       'A swapped session counts as adherence, not attrition',
       'A skipped day reduces the rate; it does not reset anything',
       'No comparison against other athletes enters the calculation',
     ],
     prescription:
-      'Self-determination theory distinguishes autonomy-supportive from controlling motivational structures. Across physical-activity contexts, autonomy-supportive conditions are associated with better sustained participation than controlling ones — which is why this metric reports a pattern rather than a scoreboard.',
+      'Self-determination theory distinguishes autonomy-supportive from controlling motivational structures. Across physical-activity contexts, autonomy-supportive conditions are associated with better sustained participation than controlling ones, which is why this metric reports a pattern rather than a scoreboard.',
     citation: {
       kind: 'article',
       authors:

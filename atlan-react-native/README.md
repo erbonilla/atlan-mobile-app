@@ -51,6 +51,11 @@ text at its largest. The screenshots are attached to each run.
   offers one by itself yet, and the switches for reminders, swaps and data sharing are
   saved without an effect.
 
+## Design
+
+[`MOBILE-DESIGN.md`](MOBILE-DESIGN.md) holds the navigation plan and the design rules.
+`design-baseline.json` is the latest design review, for the next one to compare with.
+
 ## Design skills
 
 `skills-lock.json` pins the Claude Code skills used to build and review this app.

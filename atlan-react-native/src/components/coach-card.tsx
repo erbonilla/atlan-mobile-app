@@ -54,7 +54,7 @@ export function CoachCard() {
         variant="secondary"
         url={whatsAppUrl(COPY.question(language))}
       />
-      <Text variant="caption">{`WhatsApp ${CLUB_PHONE_LABEL}`}</Text>
+      <Text selectable variant="caption">{`WhatsApp ${CLUB_PHONE_LABEL}`}</Text>
     </Card>
   );
 }

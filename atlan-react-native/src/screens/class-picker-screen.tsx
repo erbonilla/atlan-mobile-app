@@ -21,7 +21,7 @@ import { bilingual } from '@/core/localization';
 import type { ClassSlot } from '@/core/training';
 import { useLanguage } from '@/state/preferences';
 import { chooseClub, useTrainingLog } from '@/state/training';
-import { colors, space } from '@/theme';
+import { colors, COLUMN, space } from '@/theme';
 
 const COPY = {
   title: bilingual('Your plan and class times', 'Tu plan y tus horarios'),
@@ -140,7 +140,7 @@ function Classes({ plan, slots, onChange }: ClassesProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  page: { gap: space.lg, padding: space.md },
+  page: { ...COLUMN, gap: space.lg, padding: space.md },
   group: { gap: space.xs },
   classes: { gap: space.sm },
 });
