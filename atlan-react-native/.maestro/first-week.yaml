@@ -34,15 +34,22 @@ name: First week
 - tapOn: English
 - assertVisible: How Atlan behaves
 - takeScreenshot: 05-settings
+# The short drags keep a control clear of the tab bar, and of the top of the screen, where a
+# notification from the phone can cover it. A tap on a list that still moves only stops it.
 - scrollUntilVisible:
     element: Use my pace zones.*
-    centerElement: true
-# A tap on a list that still moves only stops it.
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
 - waitForAnimationToEnd
 - tapOn: Use my pace zones.*
 - scrollUntilVisible:
     element: Decrease, Swim threshold.*
-    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
 - waitForAnimationToEnd
 - tapOn: Decrease, Swim threshold.*
 - assertVisible: .*1:34 /100 m.*
