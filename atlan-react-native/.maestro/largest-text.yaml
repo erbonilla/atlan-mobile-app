@@ -41,6 +41,8 @@ name: Largest text
 - takeScreenshot: large-03-home
 - scrollUntilVisible:
     element: Start session
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Start session
 - tapOn: Start
 - assertVisible: Complete
