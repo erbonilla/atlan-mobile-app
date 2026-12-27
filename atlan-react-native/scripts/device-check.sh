@@ -24,6 +24,7 @@ set_text_size() { # default | largest
 
 run_flow() {
   maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml" && return
+  grep -hE 'ERROR|Exception' "$out/maestro-$1/maestro.log" | head -n 20
   maestro hierarchy > "$out/$1-at-failure.json"
   echo "On screen when $1 failed:"
   grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$out/$1-at-failure.json"
@@ -32,6 +33,8 @@ run_flow() {
 
 if [ "$platform" = android ]; then
   adb install -r "$app" || exit 1
+  # A phone that has only just started can refuse to open an app.
+  timeout 180 adb shell am wait-for-broadcast-idle
   adb logcat -c
 else
   xcrun simctl install booted "$app" || exit 1
