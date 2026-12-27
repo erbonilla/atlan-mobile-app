@@ -1,0 +1,56 @@
+# The same screens with the phone's text at its largest. Run after changing it.
+appId: com.atlanperformance.atlan.rn
+name: Largest text
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: English
+    timeout: 60000
+- takeScreenshot: large-01-language
+- tapOn: English
+- scrollUntilVisible:
+    element: Begin
+- tapOn: Begin
+- takeScreenshot: large-02-questions
+- scrollUntilVisible:
+    element: The pursuit of getting better
+    centerElement: true
+- tapOn: The pursuit of getting better
+- scrollUntilVisible:
+    element: Drop the session and move on
+    centerElement: true
+- tapOn: Drop the session and move on
+- scrollUntilVisible:
+    element: Only when I ask for it
+    centerElement: true
+- tapOn: Only when I ask for it
+- scrollUntilVisible:
+    element: Before every session
+    centerElement: true
+- tapOn: Before every session
+- scrollUntilVisible:
+    element: Continue
+- tapOn: Continue
+- scrollUntilVisible:
+    element: See your first session
+- tapOn: See your first session
+- extendedWaitUntil:
+    visible: Settings
+    timeout: 10000
+- takeScreenshot: large-03-home
+- scrollUntilVisible:
+    element: Start session
+- tapOn: Start session
+- tapOn: Start
+- assertVisible: Complete
+- takeScreenshot: large-04-wet-work
+- tapOn: Complete
+- assertVisible: Skip rest
+- takeScreenshot: large-05-wet-rest
+- tapOn: Exit Wet Mode
+- tapOn: Save and exit
+- tapOn: Settings
+- takeScreenshot: large-06-settings
+- tapOn: Plan
+- takeScreenshot: large-07-plan

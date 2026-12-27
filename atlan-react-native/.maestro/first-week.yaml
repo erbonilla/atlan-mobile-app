@@ -1,0 +1,139 @@
+# A new athlete's first week, on a real iOS simulator or Android emulator.
+appId: com.atlanperformance.atlan.rn
+name: First week
+---
+- launchApp:
+    clearState: true
+
+# Onboarding, in Spanish, with no permission asked for.
+- extendedWaitUntil:
+    visible: Español
+    timeout: 60000
+- takeScreenshot: 01-language
+- tapOn: Español
+- tapOn: Comenzar
+- tapOn: La búsqueda de mejorar
+- tapOn: Soltar la sesión y seguir
+- scrollUntilVisible:
+    element: Solo cuando la pida
+- tapOn: Solo cuando la pida
+- scrollUntilVisible:
+    element: Antes de cada sesión
+- tapOn: Antes de cada sesión
+- takeScreenshot: 02-questions
+- tapOn: Continuar
+- assertVisible: Cada sesión.*
+- takeScreenshot: 03-each-session
+- tapOn: Ver tu primera sesión
+- assertVisible: Empezar sesión
+- takeScreenshot: 04-home-spanish
+
+# Settings: English, and the athlete's own pace.
+- tapOn: Ajustes
+- tapOn: English
+- assertVisible: How Atlan behaves
+- takeScreenshot: 05-settings
+- scrollUntilVisible:
+    element: Use my pace zones.*
+    centerElement: true
+- tapOn: Use my pace zones.*
+- scrollUntilVisible:
+    element: Decrease, Swim threshold
+- tapOn: Decrease, Swim threshold
+- assertVisible: .*1:34 /100 m.*
+- takeScreenshot: 06-pace-zones
+
+# The session, and the reason for it.
+- tapOn: Home
+- takeScreenshot: 07-home
+- tapOn: ^(?!Why).*Threshold · ~30 min.*
+- assertVisible: .*1:34 / 100 m.*
+- takeScreenshot: 08-session
+- tapOn: Why, Threshold.*
+- waitForAnimationToEnd
+- takeScreenshot: 09-why
+- swipe:
+    start: 50%, 53%
+    end: 50%, 98%
+    duration: 300
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 0%, 50%
+          end: 90%, 50%
+- tapOn: Home
+
+# Wet Mode: start, move on, leave and keep going, pause by pulling down, end.
+- tapOn: Start session
+- extendedWaitUntil:
+    visible: Start when you're ready
+    timeout: 10000
+- takeScreenshot: 10-wet-ready
+- tapOn: Start
+- assertVisible: Complete
+- takeScreenshot: 11-wet-work
+- swipe:
+    start: 60%, 75%
+    end: 97%, 75%
+    duration: 400
+- assertVisible: .*target 1:34.*
+- tapOn: Complete
+- assertVisible: Skip rest
+- takeScreenshot: 12-wet-rest
+- tapOn: Exit Wet Mode
+- assertVisible: Exit Wet Mode\?
+- takeScreenshot: 13-wet-exit
+- tapOn: Keep going
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertVisible: Exit Wet Mode\?
+      - tapOn: Keep going
+- swipe:
+    start: 50%, 20%
+    end: 50%, 75%
+    duration: 600
+- assertVisible: End session
+- takeScreenshot: 14-wet-panel
+- tapOn: End session
+- assertVisible: Session logged
+- takeScreenshot: 15-summary
+- tapOn: Done
+- tapOn: History
+- assertVisible: .*500 m.*
+- takeScreenshot: 16-history
+
+# Club classes take the place of the example week, and are kept.
+- tapOn: Plan
+- takeScreenshot: 17-plan
+- scrollUntilVisible:
+    element: Choose my classes
+    direction: UP
+- tapOn: Choose my classes
+- tapOn: Tiburón.*
+- tapOn: Monday, 5:00.*
+- scrollUntilVisible:
+    element: Wednesday, 5:00.*
+- tapOn: Wednesday, 5:00.*
+- takeScreenshot: 18-classes
+- tapOn: Save my classes
+- assertVisible: .*Tiburón · 2 sessions a week.*
+- takeScreenshot: 19-plan-club
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: Settings
+    timeout: 30000
+- tapOn: Plan
+- assertVisible: .*Tiburón · 2 sessions a week.*

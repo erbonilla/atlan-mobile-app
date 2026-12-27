@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Installs a built app on a running emulator or simulator and walks through it.
+#   scripts/device-check.sh android path/to/app-release.apk
+#   scripts/device-check.sh ios path/to/Atlan.app
+# Needs Maestro (https://maestro.dev). Screenshots land in device-check/<platform>.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+platform=$1
+app=$2
+flows=$PWD/.maestro
+out=$PWD/device-check/$platform
+mkdir -p "$out"
+cd "$out"
+
+set_text_size() { # default | largest
+  if [ "$platform" = android ]; then
+    adb shell settings put system font_scale "$([ "$1" = largest ] && echo 2.0 || echo 1.0)"
+  else
+    xcrun simctl ui booted content_size \
+      "$([ "$1" = largest ] && echo accessibility-extra-extra-extra-large || echo large)"
+  fi
+}
+
+run_flow() {
+  maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml"
+}
+
+if [ "$platform" = android ]; then
+  adb install -r "$app" || exit 1
+  adb logcat -c
+else
+  xcrun simctl install booted "$app" || exit 1
+fi
+
+failed=0
+run_flow first-week || failed=1
+set_text_size largest
+run_flow largest-text || failed=1
+set_text_size default
+
+if [ "$platform" = android ]; then adb logcat -d '*:E' > "$out/errors.log"; fi
+exit $failed
