@@ -125,7 +125,7 @@ struct SessionDetailView: View {
     // MARK: Targets
 
     private var targets: some View {
-        HStack(spacing: AtlanSpace.sm) {
+        AtlanAdaptiveRow(spacing: AtlanSpace.sm) {
             // The pace Wet Mode will actually hold the athlete to. When they
             // have opted into their own zones, showing the coach's figure here
             // would contradict the countdown one screen later.

@@ -267,28 +267,32 @@ struct SettingsView: View {
         range: ClosedRange<Int>,
         format: @escaping (Int) -> String
     ) -> some View {
-        HStack(spacing: AtlanSpace.xs) {
+        AtlanAdaptiveRow {
             Text(title)
                 .font(AtlanFont.body)
                 .foregroundStyle(Color.atlTextPrimary)
-                .lineLimit(1)
+                .atlSingleLine()
 
-            Spacer(minLength: AtlanSpace.xs)
+            HStack(spacing: AtlanSpace.xs) {
+                Spacer(minLength: 0)
 
-            stepperButton("−", enabled: value.wrappedValue - step >= range.lowerBound) {
-                value.wrappedValue = max(value.wrappedValue - step, range.lowerBound)
-            }
+                stepperButton("−", for: title, value: format(value.wrappedValue),
+                              enabled: value.wrappedValue - step >= range.lowerBound) {
+                    value.wrappedValue = max(value.wrappedValue - step, range.lowerBound)
+                }
 
-            Text(format(value.wrappedValue))
-                .font(AtlanFont.metric(17))
-                .monospacedDigit()
-                .foregroundStyle(Color.atlTextPrimary)
-                .frame(minWidth: 96)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                Text(format(value.wrappedValue))
+                    .font(AtlanFont.metric(17))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.atlTextPrimary)
+                    .frame(minWidth: 96)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
-            stepperButton("+", enabled: value.wrappedValue + step <= range.upperBound) {
-                value.wrappedValue = min(value.wrappedValue + step, range.upperBound)
+                stepperButton("+", for: title, value: format(value.wrappedValue),
+                              enabled: value.wrappedValue + step <= range.upperBound) {
+                    value.wrappedValue = min(value.wrappedValue + step, range.upperBound)
+                }
             }
         }
         .padding(.horizontal, AtlanSpace.sm)
@@ -299,7 +303,12 @@ struct SettingsView: View {
         .accessibilityValue(format(value.wrappedValue))
     }
 
-    private func stepperButton(_ glyph: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    /// Named after its setting and carrying the current value, because two
+    /// buttons that both say "Increase" cannot be told apart by ear.
+    private func stepperButton(
+        _ glyph: String, for title: String, value: String,
+        enabled: Bool, action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Text(glyph)
                 .font(AtlanFont.h3)
@@ -310,7 +319,8 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(glyph == "+" ? Copy.increase(language) : Copy.decrease(language))
+        .accessibilityLabel("\(glyph == "+" ? Copy.increase(language) : Copy.decrease(language)), \(title)")
+        .accessibilityValue(value)
     }
 
     /// `m:ss per unit` — the way a pace clock reads, not the way a duration

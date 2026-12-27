@@ -86,7 +86,7 @@ public struct AtlanTabBar<ID: Hashable & Sendable>: View {
                     .foregroundStyle(isSelected ? Color.atlAccentSecondary : Color.atlTextMuted)
 
                 Text(item.title)
-                    .font(AtlanFont.caption)
+                    .font(AtlanFont.tabTitle)
                     .textCase(.uppercase)
                     .tracking(0.8)
                     .foregroundStyle(isSelected ? Color.atlTextPrimary : Color.atlTextMuted)
@@ -106,6 +106,10 @@ public struct AtlanTabBar<ID: Hashable & Sendable>: View {
         .buttonStyle(.plain)
         .atlAnimation(AtlanMotion.precision, value: isSelected)
         .accessibilityLabel(item.title)
+        .accessibilityShowsLargeContentViewer {
+            item.icon.image(size: 24, weight: .fill)
+            Text(item.title)
+        }
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

@@ -59,6 +59,7 @@ enum OnboardingCopy {
         "No hay respuestas correctas. Es solo calibración."
     )
     static let continueCTA = Bilingual("Continue", "Continuar")
+    static let back = Bilingual("Back", "Atrás")
 
     /// Four questions, three options each. No scoring, no good-athlete framing —
     /// each answer tunes a real setting rather than producing a grade.

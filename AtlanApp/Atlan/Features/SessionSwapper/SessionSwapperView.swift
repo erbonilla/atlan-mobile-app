@@ -33,6 +33,7 @@ struct SessionSwapperView: View {
     var onOutcome: (SwapOutcome) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var whyKey: String?
 
     var body: some View {
@@ -56,9 +57,9 @@ struct SessionSwapperView: View {
             }
         }
         .padding(AtlanSpace.md)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .atlScrollsWhenTall()
         .background(Color.atlBackground.ignoresSafeArea())
-        .presentationDetents([.height(560)])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(560)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.atlBackground)
         .sheet(item: $whyKey) { WhySheetView(rationaleKey: $0, language: language) }

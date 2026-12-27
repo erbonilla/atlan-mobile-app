@@ -62,6 +62,7 @@ struct SessionSummaryView: View {
                 AtlanButton(Copy.done(language), style: .primary, icon: .success, action: onDone)
             }
             .padding(AtlanSpace.md)
+            .atlScrollsWhenTall()
             .frame(maxWidth: 480)
         }
     }
