@@ -15,7 +15,7 @@ export type ClubPlan = keyof typeof CLUB_PLANS;
 
 export const CLUB_PLAN_IDS = Object.keys(CLUB_PLANS) as ClubPlan[];
 
-const TUESDAY = 2;
+export const TUESDAY = 2;
 
 const slot = (weekday: number, hour: number, minute = 0): ClassSlot => ({ weekday, hour, minute });
 

@@ -13,24 +13,45 @@ name: Largest text
     element: Begin
 - tapOn: Begin
 - takeScreenshot: large-02-questions
+# An answer counts as visible while it is behind the bar with Continue, where a tap misses
+# it. The short drag brings it clear of that bar, and then the list has to come to rest.
 - scrollUntilVisible:
     element: The pursuit of getting better
-    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: The pursuit of getting better
 - scrollUntilVisible:
     element: Drop the session and move on
-    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: Drop the session and move on
 - scrollUntilVisible:
     element: Only when I ask for it
-    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: Only when I ask for it
 - scrollUntilVisible:
     element: Before every session
-    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: Before every session
 - scrollUntilVisible:
     element: Continue
+- assertVisible:
+    text: Continue
+    enabled: true
 - tapOn: Continue
 - scrollUntilVisible:
     element: See your first session

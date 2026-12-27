@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen, ScreenTitle } from '@/components/screen';
@@ -12,8 +13,10 @@ import {
   ValueRow,
 } from '@/components/settings-rows';
 import { Text } from '@/components/text';
+import { useLargeText } from '@/components/use-large-text';
 import { bilingual, ENDONYMS, LANGUAGES } from '@/core/localization';
 import { formatClock } from '@/core/measures';
+import { askToRemind } from '@/state/class-reminders';
 import { setPreferences, usePreferences } from '@/state/preferences';
 import { colors, radius, space, TOUCH_TARGET } from '@/theme';
 
@@ -30,13 +33,12 @@ const COPY = {
   notifications: bilingual('Notifications', 'Notificaciones'),
   reminders: bilingual('Session reminders', 'Recordatorios de sesión'),
   remindersDetail: bilingual(
-    'The morning of a planned session.',
-    'La mañana de una sesión planificada.'
+    'At 7:00 a.m. on the days of the classes you chose in Plan.',
+    'A las 7:00 a.m. los días de las clases que elegiste en Plan.'
   ),
-  swapper: bilingual('Session Swapper', 'Cambiador de sesión'),
-  swapperDetail: bilingual(
-    'When a session no longer fits the day, and an alternative does.',
-    'Cuando una sesión ya no encaja en el día, y una alternativa sí.'
+  remindersBlocked: bilingual(
+    "Notifications are off for Atlan. Turn them on in the phone's settings, then try again.",
+    'Las notificaciones están desactivadas para Atlan. Actívalas en los ajustes del teléfono y prueba de nuevo.'
   ),
 
   paceZones: bilingual('Pace zones', 'Zonas de ritmo'),
@@ -84,16 +86,6 @@ const COPY = {
     'Vuelve a abrir las cuatro preguntas de calibración'
   ),
 
-  privacy: bilingual('Privacy', 'Privacidad'),
-  share: bilingual(
-    'Share anonymised training data',
-    'Compartir datos de entrenamiento anónimos'
-  ),
-  shareDetail: bilingual(
-    'Off by default, and off means off. Nothing leaves the device while this is off.',
-    'Desactivado por defecto, y desactivado significa desactivado. Nada sale del dispositivo mientras esto esté apagado.'
-  ),
-
   about: bilingual('About', 'Acerca de'),
   version: bilingual('Version', 'Versión'),
   offline: bilingual('Offline', 'Sin conexión'),
@@ -116,6 +108,13 @@ export function SettingsScreen() {
   const router = useRouter();
   const preferences = usePreferences();
   const { language } = preferences;
+  const [isBlocked, setIsBlocked] = useState(false);
+
+  const changeReminders = async (wanted: boolean) => {
+    const allowed = !wanted || (await askToRemind());
+    setIsBlocked(!allowed);
+    setPreferences({ notifyReminders: wanted && allowed });
+  };
 
   return (
     <Screen testID="settings">
@@ -131,14 +130,9 @@ export function SettingsScreen() {
           title={COPY.reminders(language)}
           detail={COPY.remindersDetail(language)}
           value={preferences.notifyReminders}
-          onChange={(notifyReminders) => setPreferences({ notifyReminders })}
+          onChange={changeReminders}
         />
-        <SwitchRow
-          title={COPY.swapper(language)}
-          detail={COPY.swapperDetail(language)}
-          value={preferences.notifySwaps}
-          onChange={(notifySwaps) => setPreferences({ notifySwaps })}
-        />
+        {isBlocked && <SettingsNote>{COPY.remindersBlocked(language)}</SettingsNote>}
       </SettingsSection>
 
       <SettingsSection title={COPY.paceZones(language)}>
@@ -206,15 +200,6 @@ export function SettingsScreen() {
         />
       </SettingsSection>
 
-      <SettingsSection title={COPY.privacy(language)}>
-        <SwitchRow
-          title={COPY.share(language)}
-          detail={COPY.shareDetail(language)}
-          value={preferences.shareTrainingData}
-          onChange={(shareTrainingData) => setPreferences({ shareTrainingData })}
-        />
-      </SettingsSection>
-
       <SettingsSection title={COPY.about(language)}>
         <ValueRow title={COPY.version(language)} value={VERSION} />
         <ValueRow
@@ -229,8 +214,9 @@ export function SettingsScreen() {
 
 function LanguagePicker() {
   const { language } = usePreferences();
+  const isLargeText = useLargeText();
   return (
-    <View role="radiogroup" style={styles.languages}>
+    <View role="radiogroup" style={[styles.languages, isLargeText && styles.languagesStacked]}>
       {LANGUAGES.map((candidate) => {
         const selected = candidate === language;
         return (
@@ -240,7 +226,11 @@ function LanguagePicker() {
             aria-checked={selected}
             accessibilityLanguage={candidate}
             onPress={() => setPreferences({ language: candidate })}
-            style={[styles.language, selected && styles.languageSelected]}>
+            style={[
+              styles.language,
+              !isLargeText && styles.languageShared,
+              selected && styles.languageSelected,
+            ]}>
             <Text variant="button" style={styles.languageName}>
               {ENDONYMS[candidate]}
             </Text>
@@ -258,8 +248,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: space.xs,
   },
+  languagesStacked: { flexDirection: 'column' },
+  languageShared: { flex: 1 },
   language: {
-    flex: 1,
     minHeight: TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',

@@ -48,8 +48,12 @@ text at its largest. The screenshots are attached to each run.
 - Icons come from the SwiftUI app's Phosphor set. After changing the list in
   `scripts/generate-icons.mjs`, run `npm run icons`.
 - In development, `atlan://debug` offers a session swap. As in the SwiftUI app, nothing
-  offers one by itself yet, and the switches for reminders, swaps and data sharing are
-  saved without an effect.
+  offers one by itself yet.
+
+## Design
+
+[`MOBILE-DESIGN.md`](MOBILE-DESIGN.md) holds the navigation plan and the design rules.
+`design-baseline.json` is the latest design review, for the next one to compare with.
 
 ## Design skills
 

@@ -6,6 +6,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Maestro's own two minutes are too short for a busy Mac.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+
 platform=$1
 app=$2
 flows=$PWD/.maestro
@@ -22,17 +25,41 @@ set_text_size() { # default | largest
   fi
 }
 
+# Maestro losing the device, not a check that failed.
+LOST_DEVICE='DeviceUnreachableException|DriverTimeoutException|Unable to launch app'
+
+walk() { # flow, attempt
+  local debug=$out/maestro-$1-$2
+  mkdir -p "$debug"
+  maestro test --debug-output "$debug" --flatten-debug-output "$flows/$1.yaml" 2>&1 | tee "$debug/output.log"
+}
+
 run_flow() {
-  maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml" && return
+  local attempt=1
+  walk "$1" 1 && return
+  if grep -qrE "$LOST_DEVICE" --include='*.log' "$out/maestro-$1-1"; then
+    echo "Maestro lost the device during $1. Starting it again, once."
+    attempt=2
+    walk "$1" 2 && return
+  fi
+  local log=$out/maestro-$1-$attempt/maestro.log
+  grep -A 3 '\[ERROR\]' "$log" | cut -c1-300 | tail -n 20
+  grep -iE 'tapping (at|on)|swipe' "$log" | cut -c1-300 | tail -n 60
   maestro hierarchy > "$out/$1-at-failure.json"
+  echo "On screen when $1 failed:"
+  grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$out/$1-at-failure.json"
   return 1
 }
 
 if [ "$platform" = android ]; then
   adb install -r "$app" || exit 1
+  # A phone that has only just started can refuse to open an app.
+  timeout 180 adb shell am wait-for-broadcast-idle
   adb logcat -c
 else
   xcrun simctl install booted "$app" || exit 1
+  # The first launch after a start is slow, and Maestro gives up on it.
+  xcrun simctl launch booted com.atlanperformance.atlan.rn || exit 1
 fi
 
 failed=0

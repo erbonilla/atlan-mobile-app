@@ -13,10 +13,12 @@ jest.mock('expo-sqlite/localStorage/install', () => {
 
 // Hardware the app talks to, and that a test can check it asked for.
 jest.mock('expo-notifications', () => ({
-  AndroidImportance: { HIGH: 6 },
-  SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
+  AndroidImportance: { DEFAULT: 5, HIGH: 6 },
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval', WEEKLY: 'weekly' },
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  cancelScheduledNotificationAsync: jest.fn(async () => undefined),
   clearLastNotificationResponse: jest.fn(),
+  getAllScheduledNotificationsAsync: jest.fn(async () => []),
   getLastNotificationResponse: jest.fn(() => null),
   requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
   scheduleNotificationAsync: jest.fn(async () => 'id'),

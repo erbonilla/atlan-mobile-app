@@ -12,7 +12,7 @@ import { OptionRow } from '@/components/option-row';
 import { FillingScroll } from '@/components/screen';
 import { Text } from '@/components/text';
 import { ENDONYMS, LANGUAGES, type Language } from '@/core/localization';
-import { colors, fonts, precision, radius, space, TOUCH_TARGET } from '@/theme';
+import { colors, COLUMN, fonts, precision, radius, space, TOUCH_TARGET } from '@/theme';
 import { COPY, LANGUAGE_PROMPTS, QUESTIONS, tunedSettings, type Answers } from './onboarding-copy';
 
 const STEPS = ['language', 'welcome', 'calibration', 'tuned'] as const;
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   languages: { gap: space.sm, marginTop: space.xs },
   prose: { lineHeight: 23 },
   bottom: { marginTop: 'auto', paddingTop: space.md },
-  questions: { gap: space.lg, padding: space.md },
+  questions: { ...COLUMN, gap: space.lg, padding: space.md },
   titles: { gap: space.xs },
   question: { gap: space.xs },
   setting: {
