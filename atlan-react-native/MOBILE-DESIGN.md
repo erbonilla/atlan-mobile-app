@@ -61,7 +61,9 @@ src/app/
 | Settings is a tab | Language is one tap away for a bilingual club | One of four places, for something rarely opened |
 | One Alert, on leaving a session | Nothing is lost by accident | One tap more |
 
-## Known gap
+## Notifications
 
-The switches for session reminders, Session Swapper and data sharing are saved and
-change nothing yet. Notification permission may be asked for only once a reminder works.
+- Class reminders are off until the athlete turns them on, and the phone's permission is
+  asked for then and never at launch.
+- A setting appears only once it does something. Session Swapper and data sharing come
+  back when they work.

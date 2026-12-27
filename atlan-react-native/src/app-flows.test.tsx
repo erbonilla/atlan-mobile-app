@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { Alert, Linking, type AlertButton } from 'react-native';
 
 import { getPreferences, setPreferences } from '@/state/preferences';
-import { getTrainingLog, refreshWeek } from '@/state/training';
+import { chooseClub, getTrainingLog, refreshWeek } from '@/state/training';
 
 const SUNDAY_MORNING = new Date(2026, 11, 27, 9);
 
@@ -33,7 +33,14 @@ async function openTodaysSession() {
 beforeEach(() => {
   jest.useFakeTimers({ now: SUNDAY_MORNING });
   // Past the end of any earlier week, so that each test begins with a fresh example.
-  setPreferences({ onboarded: true, language: 'en', useZones: false, swimThreshold: 95 });
+  setPreferences({
+    onboarded: true,
+    language: 'en',
+    useZones: false,
+    swimThreshold: 95,
+    notifyReminders: false,
+  });
+  jest.clearAllMocks();
 });
 
 test('a first launch asks for a language, then the questions, then shows Home', async () => {
@@ -172,4 +179,41 @@ test('choosing club classes replaces the example week and survives', async () =>
     'planned',
     'planned',
   ]);
+});
+
+const monday = { weekday: 1, hour: 17, minute: 0 };
+const tuesday = { weekday: 2, hour: 19, minute: 0 };
+const reminderSwitch = () => screen.getByRole('switch', { name: 'Session reminders' });
+
+test('reminders are asked for, then set for each class that has started', async () => {
+  chooseClub({ plan: 'tiburon', slots: [monday, tuesday] });
+  await openApp('/settings');
+  expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+
+  await fireEvent.press(reminderSwitch());
+  await wait(1);
+  expect(reminderSwitch()).toBeChecked();
+  // The Tuesday class begins in January.
+  expect(jest.mocked(Notifications.scheduleNotificationAsync).mock.calls).toEqual([
+    [
+      {
+        identifier: 'class-reminder-1-17-0',
+        content: { title: 'Swim class today', body: '5:00 p.m. at the club.' },
+        trigger: expect.objectContaining({ type: 'weekly', weekday: 2, hour: 7, minute: 0 }),
+      },
+    ],
+  ]);
+});
+
+test('reminders stay off, and say why, when the phone refuses them', async () => {
+  jest
+    .mocked(Notifications.requestPermissionsAsync)
+    .mockResolvedValueOnce({ granted: false } as Notifications.NotificationPermissionsStatus);
+  await openApp('/settings');
+  await fireEvent.press(reminderSwitch());
+  await wait(1);
+  expect(reminderSwitch()).not.toBeChecked();
+  expect(screen.getByText(/^Notifications are off for Atlan/)).toBeOnTheScreen();
+  expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
 });

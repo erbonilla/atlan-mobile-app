@@ -8,9 +8,8 @@ export type Preferences = {
   /** Set by the last step of onboarding. Until then, onboarding is the app. */
   onboarded: boolean;
   language: Language;
+  /** Turned on only once the phone allows notifications. */
   notifyReminders: boolean;
-  notifySwaps: boolean;
-  shareTrainingData: boolean;
   /** Off by default: working out targets from a threshold is a claim about the body. */
   useZones: boolean;
   /** Seconds per 100 m. */
@@ -25,9 +24,7 @@ export type Preferences = {
 const DEFAULTS: Preferences = {
   onboarded: false,
   language: 'en',
-  notifyReminders: true,
-  notifySwaps: true,
-  shareTrainingData: false,
+  notifyReminders: false,
   useZones: false,
   swimThreshold: 95,
   runThreshold: 300,

@@ -6,6 +6,7 @@ import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useLargeText } from '@/components/use-large-text';
+import { useClassReminders } from '@/state/class-reminders';
 import { usePreferences } from '@/state/preferences';
 import { useSwapNotificationAnswers } from '@/state/swap-notifications';
 import { refreshWeek } from '@/state/training';
@@ -32,6 +33,7 @@ export default function RootLayout() {
   const { onboarded } = usePreferences();
   const isLargeText = useLargeText();
   useSwapNotificationAnswers();
+  useClassReminders();
 
   useEffect(() => {
     if (fontsReady) SplashScreen.hide();

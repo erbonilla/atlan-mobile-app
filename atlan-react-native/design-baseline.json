@@ -2,7 +2,7 @@
   "tool": "mobile-design-review",
   "version": 1,
   "date": "2026-12-27",
-  "designScore": "B",
+  "designScore": "A",
   "slopScore": "A",
   "categories": {
     "navigation": "A",
@@ -12,7 +12,7 @@
     "surfacesAndGrouping": "A",
     "states": "A",
     "interactionAndMotion": "A",
-    "formsAndInput": "B",
+    "formsAndInput": "A",
     "performance": "A",
     "copyAndContent": "A"
   },
@@ -23,7 +23,7 @@
       "category": "formsAndInput",
       "tell": 41,
       "summary": "The switches for reminders, Session Swapper and data sharing change nothing",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-002",
@@ -72,6 +72,7 @@
   "unverified": [
     "A real iPhone or Android phone",
     "VoiceOver and TalkBack from start to finish",
-    "Full brightness, haptics and touch with wet hands in Wet Mode"
+    "Full brightness, haptics and touch with wet hands in Wet Mode",
+    "A class reminder arriving at 7:00 a.m."
   ]
 }
