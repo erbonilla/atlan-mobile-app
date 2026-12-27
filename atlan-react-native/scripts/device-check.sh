@@ -25,6 +25,8 @@ set_text_size() { # default | largest
 run_flow() {
   maestro test --debug-output "$out/maestro-$1" --flatten-debug-output "$flows/$1.yaml" && return
   maestro hierarchy > "$out/$1-at-failure.json"
+  echo "On screen when $1 failed:"
+  grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$out/$1-at-failure.json"
   return 1
 }
 

@@ -13,24 +13,32 @@ name: Largest text
     element: Begin
 - tapOn: Begin
 - takeScreenshot: large-02-questions
+# A tap on a list that still moves only stops it, and leaves the question unanswered.
 - scrollUntilVisible:
     element: The pursuit of getting better
     centerElement: true
+- waitForAnimationToEnd
 - tapOn: The pursuit of getting better
 - scrollUntilVisible:
     element: Drop the session and move on
     centerElement: true
+- waitForAnimationToEnd
 - tapOn: Drop the session and move on
 - scrollUntilVisible:
     element: Only when I ask for it
     centerElement: true
+- waitForAnimationToEnd
 - tapOn: Only when I ask for it
 - scrollUntilVisible:
     element: Before every session
     centerElement: true
+- waitForAnimationToEnd
 - tapOn: Before every session
 - scrollUntilVisible:
     element: Continue
+- assertVisible:
+    text: Continue
+    enabled: true
 - tapOn: Continue
 - scrollUntilVisible:
     element: See your first session
