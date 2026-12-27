@@ -31,7 +31,6 @@ public struct AtlanButton: View {
     private let icon: AtlanIcon?
     private let action: () -> Void
 
-    @State private var isPressed = false
     @Environment(\.isEnabled) private var isEnabled
 
     public init(
@@ -64,8 +63,28 @@ public struct AtlanButton: View {
                     icon.image(size: 16, weight: .bold)
                 }
             }
+        }
+        .buttonStyle(AtlanPressStyle(fill: fill, isOutlined: style == .outline, isEnabled: isEnabled))
+    }
+}
+
+/// The pressed state comes from the button itself. A drag gesture that tracked
+/// it by hand was never told when a scroll took the touch over, so a button
+/// brushed while scrolling could stay drawn as pressed.
+private struct AtlanPressStyle: ButtonStyle {
+    let fill: AtlanFill
+    let isOutlined: Bool
+    let isEnabled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isPressed = configuration.isPressed
+
+        configuration.label
             .foregroundStyle(fill.foreground)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, AtlanSpace.md)
+            // Room for a second line at large text sizes. One line stays 48pt.
+            .padding(.vertical, AtlanSpace.xs)
             .frame(maxWidth: .infinity, minHeight: AtlanLayout.touchTargetMin)
             // A ghost or outline fill is clear, and clear does not take taps.
             .contentShape(Rectangle())
@@ -74,7 +93,7 @@ public struct AtlanButton: View {
                     .fill(isPressed ? fill.pressedBackground : fill.background)
             }
             .overlay {
-                if style == .outline, isEnabled {
+                if isOutlined, isEnabled {
                     RoundedRectangle(cornerRadius: AtlanRadius.md, style: .continuous)
                         .strokeBorder(Color.atlAccentSecondary, lineWidth: 1.5)
                 }
@@ -84,15 +103,7 @@ public struct AtlanButton: View {
             // elevation is what says "pressable".
             .offset(y: isEnabled && !isPressed ? AtlanMotion.pressOffset : 0)
             .atlShadow(isEnabled ? (isPressed ? .sm : .md) : .sm)
-        }
-        .buttonStyle(.plain)
-        .atlAnimation(AtlanMotion.precision, value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
-        .accessibilityAddTraits(.isButton)
+            .atlAnimation(AtlanMotion.precision, value: isPressed)
     }
 }
 

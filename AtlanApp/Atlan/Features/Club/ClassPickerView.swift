@@ -121,7 +121,7 @@ struct ClassPickerView: View {
         Button(action: action) {
             HStack(spacing: AtlanSpace.sm) {
                 Circle()
-                    .strokeBorder(isOn ? Color.atlAccentSecondary : Color.atlHairlineStrong,
+                    .strokeBorder(isOn ? Color.atlAccentSecondary : Color.atlTextMuted,
                                   lineWidth: isOn ? 6 : 1)
                     .frame(width: 18, height: 18)
                 Text(title)
@@ -135,6 +135,7 @@ struct ClassPickerView: View {
                 }
             }
             .padding(.horizontal, AtlanSpace.sm)
+            .padding(.vertical, AtlanSpace.xs)
             .frame(minHeight: AtlanLayout.touchTargetMin)
             .background {
                 RoundedRectangle(cornerRadius: AtlanRadius.md, style: .continuous)

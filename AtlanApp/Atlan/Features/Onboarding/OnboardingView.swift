@@ -121,7 +121,7 @@ struct OnboardingView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Back")
+            .accessibilityLabel(OnboardingCopy.back(resolved))
         } else {
             // Reserves the same width so the progress marks don't jump left
             // on the one step that has nothing to go back to.
@@ -167,6 +167,7 @@ private struct LanguageStep: View {
             Spacer()
         }
         .padding(AtlanSpace.md)
+        .atlScrollsWhenTall()
     }
 }
 
@@ -199,6 +200,7 @@ private struct WelcomeStep: View {
             AtlanButton(OnboardingCopy.welcomeCTA(language), style: .primary, action: onBegin)
         }
         .padding(AtlanSpace.md)
+        .atlScrollsWhenTall()
     }
 }
 
@@ -211,15 +213,15 @@ private struct CalibrationStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: AtlanSpace.xs) {
-                Text(OnboardingCopy.calibrationTitle(language)).atlHeading(AtlanFont.h2)
-                Text(OnboardingCopy.calibrationSubtitle(language)).atlSecondary()
-            }
-            .padding(.horizontal, AtlanSpace.md)
-            .padding(.top, AtlanSpace.md)
-
+            // The title scrolls with the questions: at large text sizes it
+            // would otherwise be cut off and leave them no room.
             ScrollView {
                 VStack(alignment: .leading, spacing: AtlanSpace.lg) {
+                    VStack(alignment: .leading, spacing: AtlanSpace.xs) {
+                        Text(OnboardingCopy.calibrationTitle(language)).atlHeading(AtlanFont.h2)
+                        Text(OnboardingCopy.calibrationSubtitle(language)).atlSecondary()
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                     ForEach(OnboardingCopy.questions) { question in
                         question_(question)
                     }
@@ -252,13 +254,13 @@ private struct CalibrationStep: View {
             ForEach(Array(question.options.enumerated()), id: \.offset) { index, option in
                 let picked = answers[question.id] == index
                 Button {
-                    withAnimation(AtlanMotion.precision) { answers[question.id] = index }
+                    answers[question.id] = index
                 } label: {
                     HStack(alignment: .top, spacing: AtlanSpace.sm) {
                         // Selection is a filled mark, not a checkmark glyph —
                         // there is nothing to get right here.
                         Circle()
-                            .strokeBorder(picked ? Color.atlAccentSecondary : Color.atlHairlineStrong,
+                            .strokeBorder(picked ? Color.atlAccentSecondary : Color.atlTextMuted,
                                           lineWidth: picked ? 6 : 1)
                             .frame(width: 18, height: 18)
                             .padding(.top, 2)
@@ -277,6 +279,8 @@ private struct CalibrationStep: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .atlAnimation(AtlanMotion.precision, value: picked)
+                .accessibilityAddTraits(picked ? .isSelected : [])
             }
         }
     }
@@ -331,5 +335,6 @@ private struct TunedStep: View {
                         icon: .caretRight, action: onFinish)
         }
         .padding(AtlanSpace.md)
+        .atlScrollsWhenTall()
     }
 }

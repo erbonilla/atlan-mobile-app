@@ -23,6 +23,7 @@ struct SessionDetailView: View {
     var onStart: (Session) -> Void
     var onClassDone: (Session) -> Void = { _ in }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var whyKey: String?
 
     var body: some View {
@@ -63,11 +64,14 @@ struct SessionDetailView: View {
             ))
                 .atlEyebrow()
 
-            HStack(alignment: .firstTextBaseline, spacing: AtlanSpace.xs) {
+            AtlanAdaptiveRow(alignment: .firstTextBaseline) {
                 if let distance = session.distance {
                     Text(distance.atlanFormatted).atlMetric(40)
+                        // "1000 m" is one figure and must not break across lines.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
-                Text(session.distance == nil ? durationLabel : "· \(durationLabel)")
+                Text(session.distance == nil || typeSize.isAccessibilitySize ? durationLabel : "· \(durationLabel)")
                     .font(AtlanFont.small)
                     .foregroundStyle(Color.atlTextSecondary)
             }
@@ -125,7 +129,7 @@ struct SessionDetailView: View {
     // MARK: Targets
 
     private var targets: some View {
-        HStack(spacing: AtlanSpace.sm) {
+        AtlanAdaptiveRow(spacing: AtlanSpace.sm) {
             // The pace Wet Mode will actually hold the athlete to. When they
             // have opted into their own zones, showing the coach's figure here
             // would contradict the countdown one screen later.

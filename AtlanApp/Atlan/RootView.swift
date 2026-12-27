@@ -39,6 +39,7 @@ struct RootView: View {
     @State private var swapProposal: AdaptationProposal?
     @State private var store = TrainingStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let engine = StubAdaptationEngine()
 
     /// Set by the last step of onboarding. Until it is, onboarding *is* the app.
@@ -91,7 +92,7 @@ struct RootView: View {
             // it. Onboarding is the app until it finishes.
             OnboardingView { language in
                 languageCode = language.rawValue
-                withAnimation(AtlanMotion.liquid) { onboarded = true }
+                withAnimation(reduceMotion ? nil : AtlanMotion.liquid) { onboarded = true }
             }
         }
     }
@@ -150,13 +151,16 @@ struct RootView: View {
             if phase == .active { store.refresh() }
         }
         .task {
-            await SwapNotifications.shared.requestAuthorization()
+            // Permission is not asked for at launch. Nothing outside this debug
+            // path sends a notification yet, and iOS shows its prompt only
+            // once: ask when the athlete turns on a reminder that works.
             #if DEBUG
             // -atlanDebugSurface swapNotification schedules a real notification
             // so the interactive actions can be exercised on the lock screen.
             if CommandLine.arguments.contains("swapNotification"),
                let first = store.week.sessions.first,
                let proposal = engine.propose(for: first, in: store.week, reason: .timeConstrained) {
+                await SwapNotifications.shared.requestAuthorization()
                 await SwapNotifications.shared.schedule(proposal, after: 5)
             }
             #endif
