@@ -70,8 +70,9 @@ name: First week
 - tapOn: Why, Threshold.*
 - waitForAnimationToEnd
 - takeScreenshot: 09-why
+# Pulled down by its heading, below the thin handle.
 - swipe:
-    start: 50%, 53%
+    start: 50%, 55%
     end: 50%, 98%
     duration: 300
 - waitForAnimationToEnd
