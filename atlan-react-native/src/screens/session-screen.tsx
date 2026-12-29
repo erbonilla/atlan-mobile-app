@@ -42,9 +42,7 @@ export function SessionScreen({ session }: { session: Session }) {
 function Header({ session }: { session: Session }) {
   const language = useLanguage();
   const isStacked = useLargeText();
-  const minutes = `${Math.floor(session.estimatedDuration / 60)} min`;
-  // A class has a set length. A workout's is an estimate.
-  const duration = session.clubClass ? minutes : `~${minutes}`;
+  const duration = `~${Math.floor(session.estimatedDuration / 60)} min`;
   const effort = session.clubClass
     ? COPY.clubClass(language)
     : INTENSITY_NAMES[session.intensity](language);
@@ -52,16 +50,19 @@ function Header({ session }: { session: Session }) {
   return (
     <View style={styles.header}>
       <Text variant="eyebrow">{formatDate(session.date, language, LONG_DAY)}</Text>
-      <AdaptiveRow align="baseline">
-        {session.distance && (
-          <Text variant="metric" size={40} shrinkTo={0.5} role="heading">
-            {formatDistance(session.distance)}
+      {/* A class shows when it starts, in its details, and not how long it is. */}
+      {!session.clubClass && (
+        <AdaptiveRow align="baseline">
+          {session.distance && (
+            <Text variant="metric" size={40} shrinkTo={0.5} role="heading">
+              {formatDistance(session.distance)}
+            </Text>
+          )}
+          <Text variant="small">
+            {session.distance && !isStacked ? `· ${duration}` : duration}
           </Text>
-        )}
-        <Text variant="small">
-          {session.distance && !isStacked ? `· ${duration}` : duration}
-        </Text>
-      </AdaptiveRow>
+        </AdaptiveRow>
+      )}
       <View style={styles.effort}>
         <Text color={colors.textSecondary}>
           {DISCIPLINE_NAMES[session.discipline](language)}

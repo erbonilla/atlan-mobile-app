@@ -26,9 +26,9 @@ import { colors, COLUMN, space } from '@/theme';
 const COPY = {
   title: bilingual('Your plan and class times', 'Tu plan y tus horarios'),
   yourPlan: bilingual('Your plan', 'Tu plan'),
-  byLevel: bilingual(
-    'Any slot, by level. The coach places you.',
-    'Cualquier horario, según tu nivel. El coach te ubica.'
+  whoCanJoin: bilingual(
+    'Monday to Friday, ages 12 and up. Saturday, ages 8 and up. The coach places you by level.',
+    'De lunes a viernes, desde los 12 años. Sábado, desde los 8 años. El coach te ubica según tu nivel.'
   ),
   tuesdayNote: bilingual('From January 2027', 'Desde enero de 2027'),
   save: bilingual('Save my classes', 'Guardar mis clases'),
@@ -112,7 +112,7 @@ function Classes({ plan, slots, onChange }: ClassesProps) {
     <View style={styles.classes}>
       <View style={styles.group}>
         <Text variant="eyebrow">{pick(language)}</Text>
-        <Text variant="small">{COPY.byLevel(language)}</Text>
+        <Text variant="small">{COPY.whoCanJoin(language)}</Text>
       </View>
       {CLUB_WEEKDAYS.map((weekday) => {
         const day = WEEKDAY_NAMES[weekday](language);

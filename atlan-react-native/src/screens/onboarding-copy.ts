@@ -16,20 +16,20 @@ export const COPY = {
     'Hecho para quienes entrenan entre todo lo demás.'
   ),
   welcomeBody: bilingual(
-    'Atlan adapts the plan around your week, not the other way around. Before we start, a few short questions to tune the app to how you actually train.',
-    'Atlan adapta el plan a tu semana, no al revés. Antes de empezar, unas preguntas cortas para afinarla a tu manera de entrenar.'
+    "Atlan shows your training week and today's session, and keeps a record of what you finish. Before we start, a few short questions about how you train.",
+    'Atlan te muestra tu semana de entrenamiento y la sesión de hoy, y guarda un registro de lo que terminas. Antes de empezar, unas preguntas cortas sobre tu manera de entrenar.'
   ),
   begin: bilingual('Begin', 'Comenzar'),
 
   calibrationTitle: bilingual('A few short questions', 'Unas preguntas cortas'),
   calibrationDetail: bilingual(
-    'No right answers. Just calibration.',
-    'No hay respuestas correctas. Es solo calibración.'
+    'There are no right answers. The questions are for you to think about: the app does not save your answers or change with them.',
+    'No hay respuestas correctas. Las preguntas son para que pienses en cómo entrenas: la app no guarda tus respuestas ni cambia con ellas.'
   ),
   continue: bilingual('Continue', 'Continuar'),
 
-  tunedTitle: bilingual('Tuned to your week', 'Ajustada a tu semana'),
-  tunedDetail: bilingual("Here's how I'll work with you.", 'Así voy a trabajar contigo.'),
+  readyTitle: bilingual('Ready to start', 'Todo listo para empezar'),
+  readyDetail: bilingual('This is how the app works.', 'Así funciona la app.'),
   seeFirstSession: bilingual('See your first session', 'Ver tu primera sesión'),
 };
 
@@ -86,38 +86,32 @@ export const QUESTIONS: Question[] = [
 /** The option picked for each question, by question id. */
 export type Answers = Record<string, number>;
 
-export type TunedSetting = { label: Bilingual; state: Bilingual; detail: Bilingual };
+export type AppFact = { label: Bilingual; state: Bilingual; detail: Bilingual };
 
-const EVERY_SESSION = 2;
-
-/** What the calibration did, shown back so that nothing is hidden. */
-export function tunedSettings(answers: Answers): TunedSetting[] {
-  const { id, options } = QUESTIONS[3];
-  const picked = answers[id] ?? 0;
-  return [
-    {
-      label: bilingual('Adaptive scheduling', 'Programación adaptativa'),
-      state: bilingual('On', 'Activada'),
-      detail: bilingual(
-        "I'll absorb disruption before it becomes a missed session.",
-        'Voy a absorber los imprevistos antes de que se conviertan en una sesión perdida.'
-      ),
-    },
-    {
-      label: bilingual('Depth on demand', 'Detalle cuando lo pidas'),
-      state: bilingual('On', 'Activado'),
-      detail: bilingual(
-        'The “why” lives one tap from the term, with sources.',
-        'El “porqué” está a un toque del término, con fuentes.'
-      ),
-    },
-    {
-      label: bilingual('Notifications', 'Avisos'),
-      state:
-        picked === EVERY_SESSION
-          ? bilingual('Every session', 'Cada sesión')
-          : bilingual('Minimal', 'Mínimos'),
-      detail: options[picked],
-    },
-  ];
-}
+/** What the app does for everyone. The answers change nothing, so none is shown as a setting. */
+export const APP_FACTS: AppFact[] = [
+  {
+    label: bilingual('Your classes', 'Tus clases'),
+    state: bilingual('In Plan', 'En Plan'),
+    detail: bilingual(
+      'Choose your plan and class times. Until you do, the week you see is an example.',
+      'Elige tu plan y tus horarios. Mientras no los elijas, la semana que ves es un ejemplo.'
+    ),
+  },
+  {
+    label: bilingual('Depth on demand', 'Detalle cuando lo pidas'),
+    state: bilingual('One tap', 'A un toque'),
+    detail: bilingual(
+      'The “why” opens from its button, with its source or a note that it has none yet.',
+      'El “porqué” se abre desde su botón, con su fuente o con el aviso de que aún no la tiene.'
+    ),
+  },
+  {
+    label: bilingual('Class reminders', 'Recordatorios de clase'),
+    state: bilingual('Optional', 'Opcionales'),
+    detail: bilingual(
+      'Turn them on in Settings. They arrive at 7:00 a.m. on the days of your classes.',
+      'Actívalos en Ajustes. Llegan a las 7:00 a.m. los días de tus clases.'
+    ),
+  },
+];

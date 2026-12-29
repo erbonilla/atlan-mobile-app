@@ -13,9 +13,9 @@ import { FillingScroll } from '@/components/screen';
 import { Text } from '@/components/text';
 import { ENDONYMS, LANGUAGES, type Language } from '@/core/localization';
 import { colors, COLUMN, fonts, precision, radius, space, TOUCH_TARGET } from '@/theme';
-import { COPY, LANGUAGE_PROMPTS, QUESTIONS, tunedSettings, type Answers } from './onboarding-copy';
+import { APP_FACTS, COPY, LANGUAGE_PROMPTS, QUESTIONS, type Answers } from './onboarding-copy';
 
-const STEPS = ['language', 'welcome', 'calibration', 'tuned'] as const;
+const STEPS = ['language', 'welcome', 'calibration', 'ready'] as const;
 type Step = (typeof STEPS)[number];
 
 type OnboardingScreenProps = {
@@ -101,8 +101,8 @@ export function OnboardingScreen({
             onDone={advance}
           />
         )}
-        {step === 'tuned' && (
-          <TunedStep language={language} answers={answers} onDone={() => onFinish(language)} />
+        {step === 'ready' && (
+          <ReadyStep language={language} onDone={() => onFinish(language)} />
         )}
       </Animated.View>
     </View>
@@ -193,19 +193,19 @@ function CalibrationStep({ language, answers, onAnswer, onDone }: CalibrationSte
   );
 }
 
-type TunedStepProps = { language: Language; answers: Answers; onDone: () => void };
+type ReadyStepProps = { language: Language; onDone: () => void };
 
-function TunedStep({ language, answers, onDone }: TunedStepProps) {
+function ReadyStep({ language, onDone }: ReadyStepProps) {
   return (
     <FillingScroll>
       <View style={styles.titles}>
         <Text variant="h2" role="heading">
-          {COPY.tunedTitle(language)}
+          {COPY.readyTitle(language)}
         </Text>
-        <Text variant="small">{COPY.tunedDetail(language)}</Text>
+        <Text variant="small">{COPY.readyDetail(language)}</Text>
       </View>
       <RowGroup>
-        {tunedSettings(answers).map(({ label, state, detail }) => (
+        {APP_FACTS.map(({ label, state, detail }) => (
           <View key={label('en')} accessible style={styles.setting}>
             <View style={styles.settingWords}>
               <Text variant="eyebrow">{label(language)}</Text>

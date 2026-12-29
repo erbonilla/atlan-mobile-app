@@ -23,8 +23,8 @@ name: First week
 - takeScreenshot: 02-questions
 - tapOn: Continuar
 # iOS reads a card's words as one element, and Android as several.
-- assertVisible: .*Cada sesión.*
-- takeScreenshot: 03-each-session
+- assertVisible: .*Recordatorios de clase.*
+- takeScreenshot: 03-ready
 - tapOn: Ver tu primera sesión
 - assertVisible: Empezar sesión
 - takeScreenshot: 04-home-spanish

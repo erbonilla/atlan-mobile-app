@@ -76,14 +76,14 @@ const COPY = {
     'Endurance sport is metric everywhere. Distances are never region-converted.',
     'El deporte de resistencia es métrico en todas partes. Las distancias nunca se convierten por región.'
   ),
-  calibrate: bilingual('Re-run calibration', 'Repetir la calibración'),
+  calibrate: bilingual('See the questions again', 'Ver las preguntas otra vez'),
   calibrateDetail: bilingual(
-    'Four questions. Tunes autonomy, depth, and notification cadence.',
-    'Cuatro preguntas. Ajusta autonomía, profundidad y frecuencia de avisos.'
+    'Four questions about how you train. They do not change the app.',
+    'Cuatro preguntas sobre tu manera de entrenar. No cambian la app.'
   ),
   calibrateHint: bilingual(
-    'Reopens the four calibration questions',
-    'Vuelve a abrir las cuatro preguntas de calibración'
+    'Reopens the four questions',
+    'Vuelve a abrir las cuatro preguntas'
   ),
 
   about: bilingual('About', 'Acerca de'),
