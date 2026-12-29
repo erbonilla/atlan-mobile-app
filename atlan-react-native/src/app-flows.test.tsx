@@ -31,8 +31,12 @@ async function openTodaysSession() {
 }
 
 beforeEach(() => {
-  jest.useFakeTimers({ now: SUNDAY_MORNING });
-  // Past the end of any earlier week, so that each test begins with a fresh example.
+  // The log is first made on the real date. Moving out of its week and back gives each test
+  // a fresh week on the same Sunday, whatever day the tests are run.
+  jest.useFakeTimers({ now: new Date(2100, 0, 1) });
+  refreshWeek();
+  jest.setSystemTime(SUNDAY_MORNING);
+  refreshWeek();
   setPreferences({
     onboarded: true,
     language: 'en',
@@ -52,6 +56,7 @@ test('a first launch asks for a language, then the questions, then shows Home', 
   await press('Español');
   await press('Comenzar');
   expect(button('Continuar')).toBeDisabled();
+  expect(screen.getByText(/la app no guarda tus respuestas ni cambia con ellas/)).toBeOnTheScreen();
   for (const answer of [
     'La búsqueda de mejorar',
     'Soltar la sesión y seguir',
@@ -61,7 +66,9 @@ test('a first launch asks for a language, then the questions, then shows Home', 
     await fireEvent.press(screen.getByRole('radio', { name: answer }));
   }
   await press('Continuar');
-  expect(screen.getByText('Cada sesión')).toBeOnTheScreen();
+  expect(screen.getByText('Todo listo para empezar')).toBeOnTheScreen();
+  // The answers change nothing, so none comes back as if it were a setting.
+  expect(screen.queryByText('Antes de cada sesión')).not.toBeOnTheScreen();
   await press('Ver tu primera sesión');
   await wait(1);
 
@@ -146,6 +153,7 @@ test('choosing club classes replaces the example week and survives', async () =>
   await wait(1);
   await fireEvent.press(screen.getByRole('radio', { name: /^Tiburón/ }));
   expect(button('Save my classes')).toBeDisabled();
+  expect(screen.getByText(/^Monday to Friday, ages 12 and up. Saturday, ages 8 and up./)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Monday, 5:00 p.m.' }));
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Wednesday, 5:00 p.m.' }));
   expect(screen.getByRole('checkbox', { name: 'Friday, 4:00 p.m.' })).toBeDisabled();
@@ -156,6 +164,10 @@ test('choosing club classes replaces the example week and survives', async () =>
   expect(plan.getByText('Tiburón · 2 sessions a week')).toBeOnTheScreen();
   await fireEvent.press(plan.getAllByRole('button', { name: /Swim class · 5:00 p.m./ })[0]);
   await wait(1);
+  // How long a class is appears neither here nor in History.
+  const detail = within(screen.getByTestId('session'));
+  expect(detail.getByText('Club class')).toBeOnTheScreen();
+  expect(detail.queryByText(/\d+ min$/)).not.toBeOnTheScreen();
 
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await fireEvent.press(screen.getByRole('link', { name: 'Message us on WhatsApp' }));
@@ -170,6 +182,10 @@ test('choosing club classes replaces the example week and survives', async () =>
   await wait(60);
   await press('Mark as done');
   expect(getTrainingLog().currentWeek.sessions[0].state).toBe('completed');
+  await openTab('History');
+  const history = within(screen.getByTestId('history'));
+  expect(history.getByText('Swim class · 5:00 p.m.')).toBeOnTheScreen();
+  expect(history.queryByText(/^\d+:\d\d/)).not.toBeOnTheScreen();
 
   jest.setSystemTime(new Date(2027, 0, 3, 9));
   await act(async () => {

@@ -19,7 +19,10 @@ export const TUESDAY = 2;
 
 const slot = (weekday: number, hour: number, minute = 0): ClassSlot => ({ weekday, hour, minute });
 
-/** Any plan can use any class. The coach places people by level. */
+/**
+ * Any plan can use any class, from age 12 on weekdays and 8 on Saturday. The coach places
+ * people by level.
+ */
 export const TIMETABLE: readonly ClassSlot[] = [
   slot(1, 16), slot(1, 17), slot(1, 18),
   slot(TUESDAY, 19),
@@ -52,6 +55,7 @@ export const clubTime = (
 /** The Tuesday class starts in January 2027. */
 export const TUESDAY_START = clubTime(2027, 1, 1);
 
+/** Only for telling when a class is over. Not for display. */
 const CLASS_SECONDS = 60 * 60;
 
 /** A note the athlete makes to themselves, not a booking. */

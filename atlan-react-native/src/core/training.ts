@@ -113,9 +113,10 @@ export function completedDistance(session: Session): Distance | undefined {
   return session.outcome ? session.outcome.distance : session.distance;
 }
 
+/** Measured time only, so a class adds none. */
 export function completedDuration(session: Session): number {
   if (session.state !== 'completed') return 0;
-  return session.outcome?.elapsed ?? session.estimatedDuration;
+  return session.outcome?.elapsed ?? 0;
 }
 
 export const hasBlock = (week: TrainingWeek): boolean => week.blockTotal > 0;
