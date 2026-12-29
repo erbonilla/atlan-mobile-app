@@ -14,11 +14,22 @@ name: First week
 - tapOn: Comenzar
 - tapOn: La búsqueda de mejorar
 - tapOn: Soltar la sesión y seguir
+# Visible can still mean behind the bar with Continue, where a tap misses. A short drag clears it.
 - scrollUntilVisible:
     element: Solo cuando la pida
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: Solo cuando la pida
 - scrollUntilVisible:
     element: Antes de cada sesión
+- swipe:
+    start: 50%, 60%
+    end: 50%, 42%
+    duration: 1000
+- waitForAnimationToEnd
 - tapOn: Antes de cada sesión
 - takeScreenshot: 02-questions
 - tapOn: Continuar
