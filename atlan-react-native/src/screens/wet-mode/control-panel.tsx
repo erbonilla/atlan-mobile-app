@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -7,7 +7,7 @@ import { FillingScroll } from '@/components/screen';
 import { Text } from '@/components/text';
 import { bilingual } from '@/core/localization';
 import { useLanguage } from '@/state/preferences';
-import { colors, space } from '@/theme';
+import { colors, fadeIn, fadeOut, space } from '@/theme';
 
 const COPY = {
   paused: bilingual('Paused', 'Pausado'),
@@ -46,8 +46,8 @@ export function ControlPanel({
     <Animated.View
       accessibilityViewIsModal
       testID="control-panel"
-      entering={reduceMotion ? undefined : FadeIn.duration(200)}
-      exiting={reduceMotion ? undefined : FadeOut.duration(200)}
+      entering={reduceMotion ? undefined : fadeIn}
+      exiting={reduceMotion ? undefined : fadeOut}
       style={[styles.panel, { paddingTop: top, paddingBottom: bottom }]}>
       <FillingScroll>
         <View style={styles.content}>

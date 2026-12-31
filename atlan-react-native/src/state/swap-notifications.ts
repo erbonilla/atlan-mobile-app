@@ -83,7 +83,7 @@ export function useSwapNotificationAnswers(): void {
     else if (response.actionIdentifier === SKIP) resolveSwap(proposal, 'skipped');
     else {
       setPendingSwap(proposal);
-      router.push('/swap');
+      router.navigate('/swap');
     }
   });
 

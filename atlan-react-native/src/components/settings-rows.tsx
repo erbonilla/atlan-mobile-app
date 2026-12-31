@@ -6,6 +6,7 @@ import { useLanguage } from '@/state/preferences';
 import { colors, radius, space, TOUCH_TARGET } from '@/theme';
 import { AdaptiveRow } from './adaptive-row';
 import { Card } from './card';
+import { vibrateStep } from './haptics';
 import { Icon } from './icon';
 import { Text } from './text';
 
@@ -60,7 +61,7 @@ export function SwitchRow({ title, detail, value, onChange }: SwitchRowProps) {
       accessibilityLabel={title}
       accessibilityHint={detail}
       onPress={() => onChange(!value)}
-      style={styles.row}>
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Words title={title} detail={detail} />
       <View pointerEvents="none" aria-hidden>
         <Switch
@@ -134,7 +135,10 @@ export function StepperRow({ title, value, step, min, max, format, onChange }: S
         accessibilityLabel={`${name}, ${title}`}
         accessibilityValue={{ text: label }}
         disabled={!enabled}
-        onPress={() => onChange(value + change)}
+        onPress={() => {
+          vibrateStep();
+          onChange(value + change);
+        }}
         style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}>
         <Text
           variant="h3"

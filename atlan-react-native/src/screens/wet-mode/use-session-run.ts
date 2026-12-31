@@ -1,6 +1,6 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { vibrate, type Impact } from '@/components/haptics';
 import { planSession, type PlanOptions } from '@/core/session-plan';
 import {
   createRun,
@@ -14,15 +14,6 @@ import type { Session } from '@/core/training';
 
 /** Four redraws a second: a countdown never looks stuck, and the battery lasts. */
 const TICK_MS = 250;
-
-type Impact = 'heavy' | 'medium';
-
-/** Felt through a waterproof pouch, where a sound or a flash would be missed. */
-function vibrate(impact: Impact): void {
-  const style = Haptics.ImpactFeedbackStyle[impact === 'heavy' ? 'Heavy' : 'Medium'];
-  // Not every phone can vibrate, and the session goes on without it.
-  Haptics.impactAsync(style).catch(() => undefined);
-}
 
 /**
  * Keeps a run and the clock that drives it. `onFinish` is called as the run
@@ -46,6 +37,7 @@ export function useSessionRun(
     latest.current = next;
     setRun(next);
     setNow(time);
+    // Felt through a waterproof pouch, where a sound or a flash would be missed.
     if (impact) vibrate(impact);
     if (next.phase === 'finished' && previous.phase !== 'finished') {
       onFinish(summarize(next, time));

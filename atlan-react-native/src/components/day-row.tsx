@@ -78,7 +78,7 @@ export function DayRow({ session, now }: { session: Session; now: number }) {
     <Pressable
       role="button"
       onPress={() =>
-        router.push({ pathname: '/(tabs)/(plan)/session/[id]', params: { id: session.id } })
+        router.navigate({ pathname: '/(tabs)/(plan)/session/[id]', params: { id: session.id } })
       }
       style={({ pressed }) => [rowStyle, pressed && styles.pressed]}>
       {content}

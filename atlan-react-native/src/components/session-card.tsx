@@ -46,7 +46,7 @@ export function SessionCard({ session, dayName }: SessionCardProps) {
           role="button"
           accessibilityHint={OPENS_SESSION(language)}
           onPress={() =>
-            router.push({ pathname: '/(tabs)/(home)/session/[id]', params: { id: session.id } })
+            router.navigate({ pathname: '/(tabs)/(home)/session/[id]', params: { id: session.id } })
           }
           style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
           {session.distance && (

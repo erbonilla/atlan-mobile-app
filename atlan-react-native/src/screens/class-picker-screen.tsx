@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Footer } from '@/components/footer';
 import { OptionRow } from '@/components/option-row';
+import { Reveal } from '@/components/reveal';
 import { Text } from '@/components/text';
 import {
   CLUB_PLAN_IDS,
@@ -69,7 +70,9 @@ export function ClassPickerScreen() {
             />
           ))}
         </View>
-        {plan && <Classes plan={plan} slots={slots} onChange={setSlots} />}
+        <Reveal when={plan !== undefined}>
+          {plan && <Classes plan={plan} slots={slots} onChange={setSlots} />}
+        </Reveal>
       </ScrollView>
       <Footer>
         <Button

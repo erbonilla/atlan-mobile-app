@@ -55,9 +55,12 @@ export function Display({ run, now, intensity, onExit, onAdjust, onPullDown }: D
   const name = stepName(run, intensity, language);
 
   const pullDown = usePanGesture({
+    testID: 'pull-down',
     minDistance: ACTIVATION,
     runOnJS: true,
-    onDeactivate: ({ translationX, translationY }) => {
+    onDeactivate: ({ translationX, translationY, canceled }) => {
+      // The phone took the touch, for a call or a notification. Nobody let go.
+      if (canceled) return;
       const pulled = translationY + ACTIVATION > WET_MODE.pullDistance;
       if (pulled && Math.abs(translationX) < WET_MODE.swipeDistance) onPullDown();
     },

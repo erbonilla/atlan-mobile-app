@@ -1,12 +1,19 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon, type IconSource } from '@/components/icon';
 import { Text } from '@/components/text';
 import { bilingual } from '@/core/localization';
 import { useLanguage } from '@/state/preferences';
-import { colors, space, WET_MODE } from '@/theme';
+import { colors, settle, space, WET_MODE } from '@/theme';
 
 /** Travel before a touch counts as a swipe. The gesture measures from there on. */
 const ACTIVATION = 20;
@@ -27,7 +34,8 @@ type SwipeZoneProps = {
 
 /**
  * Takes a tap or a sweep. The sweep is what works with wet hands through a
- * pouch, and its length keeps drops of water from counting.
+ * pouch, and its length keeps drops of water from counting. The zone fills as
+ * the finger travels: full means that letting go counts.
  */
 export function SwipeZone({
   label,
@@ -41,14 +49,29 @@ export function SwipeZone({
   const { bottom } = useSafeAreaInsets();
   const tint = accented ? colors.accent : colors.textSecondary;
 
+  const reduceMotion = useReducedMotion();
+  /** From 0 to 1, where 1 is far enough. */
+  const progress = useSharedValue(0);
+  const sign = direction === 'right' ? 1 : -1;
+
   const swipe = usePanGesture({
+    testID: `swipe-${direction}`,
     minDistance: ACTIVATION,
-    runOnJS: true,
-    onDeactivate: ({ translationX }) => {
-      const travelled = direction === 'right' ? translationX : -translationX;
-      if (travelled + ACTIVATION > WET_MODE.swipeDistance) onCommit();
+    onUpdate: ({ translationX }) => {
+      'worklet';
+      const travelled = translationX * sign + ACTIVATION;
+      progress.set(Math.min(Math.max(travelled / WET_MODE.swipeDistance, 0), 1));
+    },
+    onDeactivate: ({ translationX, canceled }) => {
+      'worklet';
+      progress.set(reduceMotion ? 0 : withTiming(0, settle));
+      // The phone took the touch, for a call or a notification. Nobody let go.
+      if (canceled) return;
+      if (translationX * sign + ACTIVATION > WET_MODE.swipeDistance) scheduleOnRN(onCommit);
     },
   });
+
+  const fillStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.get() }] }));
 
   return (
     <GestureDetector gesture={swipe}>
@@ -62,6 +85,18 @@ export function SwipeZone({
           filled && styles.filled,
           pressed && styles.pressed,
         ]}>
+        <Animated.View
+          testID={`swipe-fill-${direction}`}
+          pointerEvents="none"
+          style={[
+            styles.fill,
+            {
+              transformOrigin: direction === 'right' ? 'left' : 'right',
+              backgroundColor: accented ? colors.accentWash : colors.chip,
+            },
+            fillStyle,
+          ]}
+        />
         <Icon {...icon} size={32} color={tint} />
         <Text variant="h3" shrinkTo={0.6} color={tint} style={styles.label}>
           {label}
@@ -90,6 +125,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
     paddingHorizontal: space.xs,
   },
+  fill: { ...StyleSheet.absoluteFill },
   filled: { backgroundColor: colors.accentWash },
   pressed: { opacity: 0.6 },
   label: { letterSpacing: 1.2 },

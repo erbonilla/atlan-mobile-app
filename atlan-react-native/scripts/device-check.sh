@@ -45,9 +45,12 @@ run_flow() {
   local log=$out/maestro-$1-$attempt/maestro.log
   grep -A 3 '\[ERROR\]' "$log" | cut -c1-300 | tail -n 20
   grep -iE 'tapping (at|on)|swipe' "$log" | cut -c1-300 | tail -n 60
+  # Tells an app that never settles from a computer that is only slow.
+  echo "Busiest programs when $1 failed:"
+  ps -Ao pcpu,comm | sort -rn | head -n 8
   maestro hierarchy > "$out/$1-at-failure.json"
-  echo "On screen when $1 failed:"
-  grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$out/$1-at-failure.json"
+  echo "On screen when $1 failed, with where it was:"
+  grep -E '"(text|accessibilityText|bounds)" *: *"[^"]+"' "$out/$1-at-failure.json" | tr -s ' '
   return 1
 }
 

@@ -67,3 +67,6 @@ Restore them with `npx skills install`.
   and Android platform guidelines.
 - [raintree-technology/hig-doctor](https://github.com/raintree-technology/hig-doctor):
   Apple's guidelines, and the `hig-doctor` check.
+- [emilkowalski/skills](https://github.com/emilkowalski/skills): motion, gestures and
+  worst-case data. Start with `/ask-emil`. `MOBILE-DESIGN.md` wins where they differ: this
+  app has no bounce, and a button never shrinks when pressed.

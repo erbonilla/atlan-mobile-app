@@ -16,6 +16,8 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         swipeEnabled: isAtRoot,
+        // A tap goes straight there. Sliding would pass through the tabs in between.
+        animationEnabled: false,
         sceneStyle: { backgroundColor: colors.background },
       }}>
       <TopTabs.Screen name="(home)" />

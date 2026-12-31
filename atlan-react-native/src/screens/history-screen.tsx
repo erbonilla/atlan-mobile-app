@@ -99,7 +99,7 @@ function Total({ label, value }: { label: string; value: string }) {
       <Text variant="eyebrow" shrinkTo={0.7} style={styles.totalLabel}>
         {label}
       </Text>
-      <Text variant="metric" size={20} shrinkTo={0.7}>
+      <Text variant="metric" size={20} shrinkTo={0.6}>
         {value}
       </Text>
     </Card>

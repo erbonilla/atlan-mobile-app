@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -12,7 +12,7 @@ import { OptionRow } from '@/components/option-row';
 import { FillingScroll } from '@/components/screen';
 import { Text } from '@/components/text';
 import { ENDONYMS, LANGUAGES, type Language } from '@/core/localization';
-import { colors, COLUMN, fonts, precision, radius, space, TOUCH_TARGET } from '@/theme';
+import { colors, COLUMN, fadeIn, fonts, precision, radius, space, TOUCH_TARGET } from '@/theme';
 import { APP_FACTS, COPY, LANGUAGE_PROMPTS, QUESTIONS, type Answers } from './onboarding-copy';
 
 const STEPS = ['language', 'welcome', 'calibration', 'ready'] as const;
@@ -82,7 +82,7 @@ export function OnboardingScreen({
 
       <Animated.View
         key={step}
-        entering={reduceMotion ? undefined : FadeIn.duration(300)}
+        entering={reduceMotion ? undefined : fadeIn}
         style={[styles.step, step !== 'calibration' && { paddingBottom: bottom }]}>
         {step === 'language' && (
           <LanguageStep
