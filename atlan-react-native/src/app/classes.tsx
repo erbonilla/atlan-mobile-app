@@ -21,7 +21,10 @@ export default function ClassesRoute() {
           headerBackVisible: false,
           headerStyle: { backgroundColor: colors.background },
           headerRight: () => (
-            <Pressable role="button" onPress={() => router.back()} style={styles.close}>
+            <Pressable
+              role="button"
+              onPress={() => router.back()}
+              style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
               <Text color={colors.accentText} maxFontSizeMultiplier={1.5}>
                 {CLOSE(language)}
               </Text>
@@ -42,4 +45,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
+  pressed: { opacity: 0.6 },
 });

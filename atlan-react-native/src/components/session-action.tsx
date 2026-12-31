@@ -8,6 +8,8 @@ import { useLanguage } from '@/state/preferences';
 import { recordState } from '@/state/training';
 import { useNow } from '@/state/use-now';
 import { Button } from './button';
+import { vibrate } from './haptics';
+import { Reveal } from './reveal';
 import { Text } from './text';
 
 const COPY = {
@@ -17,14 +19,22 @@ const COPY = {
 
 /** The one thing to do with a session now, or how it ended. */
 export function SessionAction({ session }: { session: Session }) {
+  const language = useLanguage();
+  const ending = isStartable(session) ? undefined : STATE_LABELS[session.state];
+  return (
+    <>
+      <Reveal when={ending !== undefined}>
+        {ending && <Text variant="small">{ending(language)}</Text>}
+      </Reveal>
+      {isStartable(session) && <Action session={session} />}
+    </>
+  );
+}
+
+function Action({ session }: { session: Session }) {
   const router = useRouter();
   const language = useLanguage();
   const now = useNow();
-
-  if (!isStartable(session)) {
-    const label = STATE_LABELS[session.state];
-    return label ? <Text variant="small">{label(language)}</Text> : null;
-  }
 
   if (session.clubClass) {
     // Offered from the day of the class. The app cannot know the athlete went,
@@ -35,7 +45,10 @@ export function SessionAction({ session }: { session: Session }) {
       <Button
         title={COPY.markAsDone(language)}
         icon={{ name: 'success', weight: 'bold' }}
-        onPress={() => recordState(session.id, 'completed')}
+        onPress={() => {
+          vibrate('light');
+          recordState(session.id, 'completed');
+        }}
       />
     );
   }
@@ -44,7 +57,7 @@ export function SessionAction({ session }: { session: Session }) {
     <Button
       title={COPY.start(language)}
       icon={{ name: 'caretRight', weight: 'bold' }}
-      onPress={() => router.push({ pathname: '/wet-mode/[id]', params: { id: session.id } })}
+      onPress={() => router.navigate({ pathname: '/wet-mode/[id]', params: { id: session.id } })}
     />
   );
 }

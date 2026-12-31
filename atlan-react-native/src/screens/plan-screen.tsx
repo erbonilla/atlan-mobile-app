@@ -105,7 +105,7 @@ function ClubClasses() {
       <Button
         title={(clubChoice ? COPY.changeClasses : COPY.chooseClasses)(language)}
         variant={clubChoice ? 'outline' : 'secondary'}
-        onPress={() => router.push('/classes')}
+        onPress={() => router.navigate('/classes')}
       />
     </Card>
   );

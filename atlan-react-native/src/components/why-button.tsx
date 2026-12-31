@@ -30,7 +30,7 @@ export function WhyButton({ rationaleKey, topic, style }: WhyButtonProps) {
       role="button"
       accessibilityLabel={`${COPY.why(language)}, ${topic}`}
       accessibilityHint={COPY.hint(language)}
-      onPress={() => router.push({ pathname: '/why/[key]', params: { key: rationaleKey } })}
+      onPress={() => router.navigate({ pathname: '/why/[key]', params: { key: rationaleKey } })}
       style={({ pressed }) => [styles.target, pressed && styles.pressed, style]}>
       <View style={styles.circle}>
         <Icon name="why" weight="bold" size={12} color={colors.accentSecondary} />

@@ -33,7 +33,8 @@ jest.mock('expo-brightness', () => ({
   restoreSystemBrightnessAsync: jest.fn(async () => undefined),
 }));
 jest.mock('expo-haptics', () => ({
-  ImpactFeedbackStyle: { Heavy: 'heavy', Medium: 'medium' },
+  ImpactFeedbackStyle: { Heavy: 'heavy', Medium: 'medium', Light: 'light' },
   impactAsync: jest.fn(async () => undefined),
+  selectionAsync: jest.fn(async () => undefined),
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));

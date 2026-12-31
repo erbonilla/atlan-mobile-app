@@ -39,7 +39,9 @@ src/app/
 - Android back does what the on-screen way back does. In Wet Mode it closes the pause
   panel first, and asks before leaving a running session. In onboarding it returns to the
   question before.
-- Tabs also change with a sideways swipe, except inside a session.
+- Tabs also change with a sideways swipe, except inside a session. A tap changes them at
+  once, with no slide.
+- Opening a screen uses `router.navigate` and not `push`, so a double tap opens it once.
 
 ## Look
 
@@ -51,6 +53,15 @@ src/app/
 - Text follows the phone's text size with no ceiling, except on the tab bar and step
   buttons. Rows stack from 1.5 times upward.
 - Content stops growing at 640 points wide. Wet Mode alone fills the screen.
+
+## Motion and touch
+
+- The values are in `src/theme/motion.ts`. Nothing bounces, and nothing shrinks when pressed.
+- `Reveal` fades in what a choice adds to a screen. What the screen opened with is simply there.
+- Something being dragged follows the finger exactly. Let go, it keeps the finger's speed.
+- A Wet Mode zone fills as the finger travels. Full means that letting go counts.
+- A gesture the phone takes over, for a call or a notification, never counts.
+- One vibration for each thing that happens, always beside a change on the screen.
 
 ## Chosen on purpose
 

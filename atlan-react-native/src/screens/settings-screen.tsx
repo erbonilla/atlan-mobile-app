@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { Reveal } from '@/components/reveal';
 import { Screen, ScreenTitle } from '@/components/screen';
 import {
   ActionRow,
@@ -142,29 +143,27 @@ export function SettingsScreen() {
           value={preferences.useZones}
           onChange={(useZones) => setPreferences({ useZones })}
         />
-        {preferences.useZones && (
-          <>
-            <StepperRow
-              title={COPY.swimThreshold(language)}
-              value={preferences.swimThreshold}
-              step={1}
-              min={45}
-              max={240}
-              format={(seconds) => `${formatClock(seconds)} /100 m`}
-              onChange={(swimThreshold) => setPreferences({ swimThreshold })}
-            />
-            <StepperRow
-              title={COPY.runThreshold(language)}
-              value={preferences.runThreshold}
-              step={5}
-              min={150}
-              max={900}
-              format={(seconds) => `${formatClock(seconds)} /km`}
-              onChange={(runThreshold) => setPreferences({ runThreshold })}
-            />
-            <SettingsNote>{COPY.zonesNote(language)}</SettingsNote>
-          </>
-        )}
+        <Reveal when={preferences.useZones}>
+          <StepperRow
+            title={COPY.swimThreshold(language)}
+            value={preferences.swimThreshold}
+            step={1}
+            min={45}
+            max={240}
+            format={(seconds) => `${formatClock(seconds)} /100 m`}
+            onChange={(swimThreshold) => setPreferences({ swimThreshold })}
+          />
+          <StepperRow
+            title={COPY.runThreshold(language)}
+            value={preferences.runThreshold}
+            step={5}
+            min={150}
+            max={900}
+            format={(seconds) => `${formatClock(seconds)} /km`}
+            onChange={(runThreshold) => setPreferences({ runThreshold })}
+          />
+          <SettingsNote>{COPY.zonesNote(language)}</SettingsNote>
+        </Reveal>
       </SettingsSection>
 
       <SettingsSection title={COPY.timing(language)}>
@@ -196,7 +195,7 @@ export function SettingsScreen() {
           title={COPY.calibrate(language)}
           detail={COPY.calibrateDetail(language)}
           hint={COPY.calibrateHint(language)}
-          onPress={() => router.push('/calibration')}
+          onPress={() => router.navigate('/calibration')}
         />
       </SettingsSection>
 
@@ -226,10 +225,11 @@ function LanguagePicker() {
             aria-checked={selected}
             accessibilityLanguage={candidate}
             onPress={() => setPreferences({ language: candidate })}
-            style={[
+            style={({ pressed }) => [
               styles.language,
               !isLargeText && styles.languageShared,
               selected && styles.languageSelected,
+              pressed && styles.pressed,
             ]}>
             <Text variant="button" style={styles.languageName}>
               {ENDONYMS[candidate]}
@@ -260,5 +260,6 @@ const styles = StyleSheet.create({
     borderColor: colors.hairlineStrong,
   },
   languageSelected: { backgroundColor: colors.controlOn, borderColor: colors.controlOn },
+  pressed: { opacity: 0.6 },
   languageName: { textTransform: 'none' },
 });
